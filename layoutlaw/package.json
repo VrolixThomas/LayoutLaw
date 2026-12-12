@@ -4,7 +4,7 @@
   "scripts": {
     "build": "node build-demo.mjs",
     "start": "node server.mjs",
-    "test": "node --test check.test.mjs coere.test.mjs regression.test.mjs",
+    "test": "node --test check.test.mjs coere.test.mjs regression.test.mjs supabase.test.mjs",
     "coere:check": "node scripts/coere-check.mjs",
     "verify": "node verify-rules.mjs examples/store/layoutlaw.json"
   },

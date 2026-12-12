@@ -17,7 +17,7 @@
     <p class="lead">Turn an expectation into a repeatable test. Run it after every change, whether a developer or an AI agent wrote the CSS.</p>
     <section id="saved">
       <h2>Save a browser test</h2>
-      <p>Run the <a href="./checker?demo=repair-edge">five-pixel example</a>. Choose <strong>Apply fix &amp; recheck</strong>, then <strong>Save as test</strong>. Create a local account and keep the sign-in key somewhere private. Anyone with that key can access your tests on this server.</p>
+      <p>Run the <a href="./checker?demo=repair-edge">five-pixel example</a>. Choose <strong>Apply fix &amp; recheck</strong>, then <strong>Save as test</strong>. Sign in to save your rules. Open email links in the browser that requested them. If you are using local accounts instead, keep your sign-in key private.</p>
       <p>Under <strong>Regression tests</strong>, select a saved rule or choose <strong>Run all</strong>. Each test keeps its interpreted constraint and active preview fixes. The checker loads the latest demo CSS and measures the page again. It records the last result, time and run count under your account.</p>
       <p>Choose <strong>Export tests</strong> to download <code>layoutlaw.json</code>. The exported rules still refer to the built-in demo. Run them against this checkout with the command below. Browser-only rules return an inconclusive result in the command line.</p>
       <pre><code>node layoutlaw/verify-rules.mjs ./layoutlaw.json</code></pre>

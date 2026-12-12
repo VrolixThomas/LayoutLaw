@@ -1,4 +1,5 @@
 import { accountId, library } from './accounts.mjs';
+import { hosted, beginLogin, finishLogin, cloudLibrary, sessionFor, cloudMemory } from './supabase.mjs';
 import { signedIn, translate } from './codex.mjs';
 import { coere } from './coere.mjs';
 import { forgetProfile, profileId, translateTurn } from './memory-profile.mjs';
@@ -38,9 +39,15 @@ const server = createServer(async (req, res) => {
   }
   try {
     const url = new URL(req.url, 'http://localhost');
-    const challenge = ['/translate', '/observations', '/status', '/library', '/memory/forget'].includes(url.pathname);
+    const challenge = ['/translate', '/observations', '/status', '/library', '/memory/forget', '/auth/start', '/auth/callback'].includes(url.pathname);
     if (challenge && (externalPage || !['127.0.0.1:' + server.address().port, 'localhost:' + server.address().port].includes(req.headers.host))) {
       return send(403, 'text/plain', 'Open the challenge on localhost.');
+    }
+    if (hosted && req.method === 'GET' && url.pathname === '/auth/callback') {
+      const ok = await finishLogin(req, res, url.searchParams.get('code')).catch(()=>false);
+      res.writeHead(303, {Location:ok ? '/checker?login=ok' : '/checker?login=failed',
+        'Cache-Control':'no-store','Referrer-Policy':'no-referrer'}).end();
+      return;
     }
     if (req.method === 'GET' && url.pathname === '/status') {
       return send(200, 'application/json', JSON.stringify({ codex: await signedIn(), memory: Boolean(coere) }));
@@ -65,13 +72,27 @@ const server = createServer(async (req, res) => {
       }
       let data;
       try { data = JSON.parse(body); } catch { return send(400, 'text/plain', 'Invalid JSON.'); }
+      if (hosted && url.pathname === '/auth/start') {
+        if (req.headers.origin !== 'http://' + req.headers.host) return send(403,'text/plain','Open the local checker.');
+        try { return send(200,'application/json', JSON.stringify(await beginLogin(req,res,data))); }
+        catch (error) { return send(422,'text/plain',error.status === 429 ? 'Wait a minute before requesting another link.' : 'Could not start sign-in. Please try again.'); }
+      }
       if (url.pathname === '/library') {
-        try { return send(200,'application/json',JSON.stringify(library(req,res,data))); }
+        try { return send(200,'application/json',JSON.stringify(hosted ? await cloudLibrary(req,res,data) : library(req,res,data))); }
         catch (error) { return send(422,'text/plain',error.code ? 'Could not access account storage.' : error.message); }
       }
       // A stale tab must not send a rule to another account's memory.
-      if (['/translate','/memory/forget'].includes(url.pathname) && data?.account !== undefined &&
-          data.account !== accountId(req)) return send(409,'text/plain','Account changed. Reload the checker.');
+      if (['/translate','/memory/forget'].includes(url.pathname)) {
+        const session = hosted ? await sessionFor(req) : null;
+        const active = hosted ? session?.user.id ?? null : accountId(req);
+        if (data?.account !== undefined && data.account !== active)
+          return send(409,'text/plain','Account changed. Reload the checker.');
+        if (session && coere) {
+          req.cloudMemory = await cloudMemory(session).catch(()=>null);
+          if (!req.cloudMemory && url.pathname === '/memory/forget')
+            return send(200,'application/json',JSON.stringify({deleted:false}));
+        }
+      }
       if (url.pathname === '/memory/forget') {
         const deleted = await forgetProfile(req, res).catch(() => false);
         return send(200, 'application/json', JSON.stringify({ deleted }));

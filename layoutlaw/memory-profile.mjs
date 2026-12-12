@@ -1,4 +1,5 @@
 import { accountMemory } from './accounts.mjs';
+import { hosted } from './supabase.mjs';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +16,7 @@ const deleting = new Set();
 const pending = new Map();
 
 function lookup(req) {
-  const account = accountMemory(req);
+  const account = hosted ? req.cloudMemory : accountMemory(req);
   if (account) return account;
   const token = req.headers.cookie?.match(/(?:^|;\s*)layoutlaw_profile=([a-f0-9]{64})(?:;|$)/)?.[1];
   if (!token) return;
@@ -28,7 +29,7 @@ function lookup(req) {
 }
 
 export function profileId(req, res) {
-  if (!coere) return;
+  if (!coere || req.cloudMemory === null) return;
   try {
     const profile = lookup(req);
     if (profile) return deleting.has(profile.id) ? undefined : profile.id;
@@ -71,7 +72,7 @@ export async function forgetProfile(req, res) {
   try {
     await Promise.all(pending.get(id) || []);
     if (!await deleteUser(id)) return false;
-    if (profile.clear) { profile.clear(); return true; }
+    if (profile.clear) { await profile.clear(); return true; }
     unlinkSync(path);
     res.setHeader('Set-Cookie', cookie + '=; Max-Age=0; ' + attributes);
     return true;

@@ -35,7 +35,10 @@ export async function connectLibrary({snapshot,rerun,busy}) {
   function render() {
     const {name,rules=[]} = profile;
     $('account').textContent = name ? 'Sign out' : 'Sign in';
-    $('identity').textContent = name ? name + ' · ' + rules.length + ' saved' : 'Save your rules in a local account and rerun them after changes.';
+    $('access').hidden = Boolean(profile.hosted);
+    $('cloud').hidden = !profile.hosted;
+    $('github').hidden = !profile.github;
+    $('identity').textContent = name ? name + ' · ' + rules.length + ' saved' : 'Sign in to save your rules and rerun them after changes.';
     $('tests').replaceChildren();
     $('suite').hidden = !rules.length;
     for (const rule of rules) {
@@ -87,6 +90,27 @@ export async function connectLibrary({snapshot,rerun,busy}) {
   };
   let signedIn = false;
   let submitting = false;
+  const pendingKey = 'layoutlaw.pending-test';
+  async function begin(provider) {
+    if (submitting) return;
+    submitting = true;
+    $('accessStatus').textContent = 'Starting sign-in…';
+    try {
+      const response = await fetch('./auth/start',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({provider,email:provider === 'email' ? $('email').value : undefined})});
+      if (!response.ok) throw Error(await response.text());
+      const result = await response.json();
+      try {
+        if (queued) localStorage.setItem(pendingKey,JSON.stringify({test:queued,expires:Date.now()+3600000}));
+        else localStorage.removeItem(pendingKey);
+      } catch { /* Sign-in still works if browser storage is unavailable. */ }
+      if (result.location) location.assign(result.location);
+      else $('accessStatus').textContent = 'Check your email for the sign-in link.';
+    } catch (error) { $('accessStatus').textContent = error.message; }
+    finally { submitting = false; }
+  }
+  $('github').onclick = () => begin('github');
+  $('emailLogin').onsubmit = event => { event.preventDefault(); begin('email'); };
   $('accounts').addEventListener('cancel',e => {
     if (submitting || !$('keyInfo').hidden) e.preventDefault();
   });
@@ -126,6 +150,20 @@ export async function connectLibrary({snapshot,rerun,busy}) {
     $('accessStatus').textContent = '';
   };
   try { await request('list'); }
-  catch { notice('Test storage unavailable. Reload to reconnect.'); }
+  catch { $('account').disabled = true; notice('Test storage unavailable. Reload to reconnect.'); }
+  const login = new URLSearchParams(location.search).get('login');
+  if (login) history.replaceState(null,'','./checker');
+  if (login === 'failed') notice('Sign-in link expired or opened in another browser. Sign in again.');
+  if (login === 'ok' && profile.id) {
+    try {
+      const pending = JSON.parse(localStorage.getItem(pendingKey) || 'null');
+      localStorage.removeItem(pendingKey);
+      if (pending?.expires > Date.now() && confirm('Save this test to ' + profile.name + '?\n' + pending.test.summary)) {
+        await request('save',pending.test);
+        notice('Test saved.');
+      }
+    } catch { notice('Signed in. Run your test again to save it.'); }
+    $('library').scrollIntoView({block:'nearest'});
+  }
   return profile.id;
 }

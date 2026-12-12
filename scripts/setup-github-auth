@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Configure only the GitHub OAuth sign-in provider, leaving other auth settings alone.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+project="${SUPABASE_PROJECT_REF:-ziqyeyzudjseoltfdlsa}"
+if [[ -z "${SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID:-}" ]]; then
+  read -r -p "GitHub OAuth client ID: " SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID
+fi
+if [[ -z "${SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET:-}" ]]; then
+  read -r -s -p "GitHub OAuth client secret: " SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET
+  echo
+fi
+: "${SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID:?Missing client ID}"
+: "${SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET:?Missing client secret}"
+export SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET
+temp=$(mktemp -d)
+trap 'rm -rf "$temp"' EXIT
+mkdir "$temp/supabase"
+cat > "$temp/supabase/config.jsonc" <<'CONFIG'
+{
+  "project_id": "layoutlaw",
+  "auth": {
+    "external": {
+      "github": {
+        "enabled": true,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET)"
+      }
+    }
+  }
+}
+CONFIG
+./scripts/supabase config validate --workdir "$temp"
+echo "Enabling GitHub sign-in on $project"
+# Do not expose a diff containing credentials in the terminal or CI logs.
+if ! ./scripts/supabase config push --workdir "$temp" --remote="$project" --yes >/dev/null 2>&1; then
+  echo 'Could not enable GitHub. Verify CLI access and the OAuth credentials.' >&2
+  exit 1
+fi
+echo 'GitHub provider configured. Reload the checker.'

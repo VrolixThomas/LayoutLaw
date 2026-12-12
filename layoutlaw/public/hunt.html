@@ -59,7 +59,7 @@
       </section>
       <section id="library">
         <div class="split"><h2>Regression tests</h2><button class="quiet" id="account">Sign in</button></div>
-        <p id="identity">Create a local account to keep your rules across visits.</p>
+        <p id="identity">Sign in to keep your rules across visits.</p>
         <div id="tests"></div>
         <div id="suite" hidden><button id="runAll">Run all</button> <a id="export" download="layoutlaw.json">Export tests</a></div>
         <p id="testStatus" role="status"></p>
@@ -92,7 +92,17 @@
     </section>
   </main>
   <dialog id="accounts">
-    <form method="dialog" class="split"><h2>Local account</h2><button>Close</button></form>
+    <form method="dialog" class="split"><h2>Sign in to LayoutLaw</h2><button>Close</button></form>
+    <div id="cloud" hidden>
+      <p>Save your tests and reuse them on another device.</p>
+      <button id="github" type="button" class="primary" hidden>Continue with GitHub</button>
+      <form id="emailLogin">
+        <label for="email">Email address</label>
+        <input id="email" type="email" required maxlength="254" autocomplete="email">
+        <button>Send sign-in link</button>
+      </form>
+      <p>Open the email link in this browser. You can also close this window and keep checking as a guest.</p>
+    </div>
     <div id="access">
       <p>Save tests on this server. Your account key lets you sign in again from another browser on this server.</p>
       <form id="create"><label for="profileName">Display name</label><input id="profileName" required maxlength="48" autocomplete="off"><button class="primary">Create account</button></form>

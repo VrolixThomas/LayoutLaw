@@ -66,7 +66,7 @@ fs.writeFileSync('result.json',JSON.stringify(${JSON.stringify(reply)}));
   const app = spawn(process.execPath, ['server.mjs'], {
     cwd:new URL('.', import.meta.url),
     env:{ PATH:dir + delimiter + process.env.PATH, PORT:'0', LAYOUTLAW_PROFILE_DIR:join(dir,'profiles'),
-      COERE_API_KEY:enabled ? 'offline-test' : '', COERE_BASE_URL:'http://127.0.0.1:' + forge.address().port },
+      SUPABASE_URL:'', COERE_API_KEY:enabled ? 'offline-test' : '', COERE_BASE_URL:'http://127.0.0.1:' + forge.address().port },
     stdio:['ignore','pipe','pipe'],
   });
   t.after(async () => {

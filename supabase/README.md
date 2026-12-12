@@ -37,3 +37,5 @@ The check inserts two synthetic users in a transaction, impersonates the authent
 The config file declares only the site URL and two exact callback URLs on port 4178. Review changes with `./scripts/supabase config diff` and apply with `./scripts/supabase config push --yes`. Keep any hosted production URLs in the allowlist when deploying. The setup script leaves undeclared settings untouched.
 
 Signing in to GitHub for the Supabase repository connection is separate from offering GitHub as a sign-in provider to LayoutLaw users. The latter requires a GitHub OAuth app with a callback of `https://<project-ref>.supabase.co/auth/v1/callback`. Keep the OAuth client secret in Supabase Auth or the deployment secret store.
+
+After creating the OAuth app, run `./scripts/setup-github-auth`. It prompts for the client ID and reads the secret without echoing it. For automated setup supply `SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET` from the deployment secret store. This step only enables the GitHub provider on the selected project. Email links also work independently.

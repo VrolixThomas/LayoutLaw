@@ -10,9 +10,11 @@ The server checks for a local Codex CLI signed in with ChatGPT. Each new free-fo
 
 ## Keep a rule as a test
 
-After a check, choose **Save as test**. For a passing baseline, apply the preview fix first. A local account uses a display name and a randomly generated sign-in key shown once. Keep the key private. There is no email recovery, single sign-on or hosted account service. Sign out to invalidate your current session. Accounts can have up to ten concurrent sessions, each valid for 30 days.
+After a check, choose **Save as test**. For a passing baseline, apply the preview fix first. With [Supabase configured](../supabase/README.md), sign in by email or choose GitHub when the provider is enabled. Open the email link in the browser that requested it, using the same host and port. The server verifies the callback with PKCE and keeps the session tokens in memory. Restarting it signs you out. Saved rules, last results, run counts and memory IDs stay in Postgres, isolated by the authenticated user ID. No service key is needed by the app.
 
-The server keeps each account’s tests, run count, last browser-reported result and time under the ignored profile directory. The saved constraint and preview variants are rerun against the current demo page. **Run all** repeats every saved test. The hunt score is separate browser-local state. Account history is a convenience for local testing, not an attestation from CI.
+Without Supabase settings, a local account uses a display name and a randomly generated sign-in key shown once. Keep the key private. Local accounts stay under the ignored profile directory. Enabling hosted accounts leaves local data in place and does not upload it.
+
+The saved constraint and preview variants are rerun against the current demo page. **Run all** repeats every saved test. The hunt score is separate browser-local state. Account history is a convenience for local testing, not an attestation from CI.
 
 **Export tests** writes a versioned JSON file with no account credentials. To verify the demo models in CI, run the following from the repository root after building CSS.
 
@@ -40,7 +42,7 @@ Use Node 22. For local setup, put `COERE_API_KEY` in the ignored `layoutlaw/.env
 
 Each free-form translation sends the current rule to Forge for context before Codex runs. The SDK allows five seconds for lookup. After a successful turn the server submits the rule and structured reply in the background. New memories can take several seconds to appear. Prepared rules, browser measurements, Lean proofs and repair rechecks do not call Forge.
 
-When signed out, a persistent HTTP-only cookie identifies the browser on this host. A signed-in account has its own separate Coere UUID. The server stores profile data in `layoutlaw/.profiles/`. Only the memory UUID identifies the user to Forge. Keep this directory private and persistent. Set `LAYOUTLAW_PROFILE_DIR` to change it. Another browser on this server can sign into the same local account using its key.
+When signed out, a persistent HTTP-only cookie identifies the browser on this host. A signed-in account has its own separate Coere UUID. Supabase stores the account memory ID when configured. The server stores local accounts and guest profile data in `layoutlaw/.profiles/`. Only the memory UUID identifies the user to Forge. Keep this directory private and persistent. Set `LAYOUTLAW_PROFILE_DIR` to change it. Another browser on this server can sign into the same local account using its key.
 
 **Forget memory** deletes the active memory profile from Forge and rotates its identifier after confirmation. It leaves the account and saved tests intact. Use it before clearing cookies or removing the profile directory, since losing either breaks the link to remote memory. A new custom rule starts fresh. **Reset hunt** only clears game progress.
 
