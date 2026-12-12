@@ -23,6 +23,7 @@ const assets = new Map([
   ['/', [externalPage ? 'index.html' : 'landing.html', 'text/html']],
   ['/checker',['hunt.html','text/html']], ['/guide',['guide.html','text/html']],
   ['/landing.css',['landing.css','text/css']], ['/landing.mjs',['landing.mjs','text/javascript']],
+  ['/account.mjs',['account.mjs','text/javascript']], ['/account.css',['account.css','text/css']],
   ['/library.mjs',['library.mjs','text/javascript']],
   ['/hunt.css', ['hunt.css', 'text/css']], ['/hunt.mjs', ['hunt.mjs', 'text/javascript']],
   ['/constraints.mjs', ['constraints.mjs', 'text/javascript']], ['/puzzle.mjs', ['puzzle.mjs', 'text/javascript']], ['/style.css', ['style.css', 'text/css']],

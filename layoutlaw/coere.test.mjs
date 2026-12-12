@@ -155,6 +155,12 @@ test('account ownership survives login and forgetting memory, with isolated rule
     return {...await res.json(),cookie:res.headers.get('set-cookie').split(';')[0]};
   }
   const a = await create(), b = await create();
+  assert.deepEqual(await (await post(a.cookie,{action:'session'})).json(),{id:a.id,name:'QA'});
+  assert.equal((await post(a.cookie,{action:'sessions',account:b.id})).status,422);
+  const devices = await (await post(a.cookie,{action:'sessions',account:a.id})).json();
+  assert.equal(devices.sessions.length,1);
+  assert.equal(devices.sessions[0].current_browser,true);
+  assert.equal(devices.sessions[0].digest,undefined);
   assert.equal((await f.request('/translate',a.cookie,{rule,account:b.id})).status,409);
   assert.equal((await f.request('/memory/forget',a.cookie,{account:null})).status,409);
   assert.equal(f.calls.length,0);

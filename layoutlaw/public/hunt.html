@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LayoutLaw · The layout hunt</title>
   <link rel="stylesheet" href="./hunt.css">
+  <link rel="stylesheet" href="./account.css">
 </head>
 <body>
   <header class="mast">
     <a class="logo" href="./" aria-label="LayoutLaw home"><i></i>LayoutLaw</a>
-    <div class="session"><span id="connection">Checking Codex…</span><button id="restart">Reset hunt</button></div>
+    <div class="session"><span id="connection">Checking Codex…</span><div id="accountBox"><button type="button" class="account-toggle" disabled>Checking account…</button></div></div>
   </header>
   <main>
     <section class="sidebar">
@@ -57,8 +58,8 @@
           <button id="saveTest">Save as test</button>
         </div>
       </section>
-      <section id="library">
-        <div class="split"><h2>Regression tests</h2><button class="quiet" id="account">Sign in</button></div>
+      <section id="library" tabindex="-1" aria-label="My saved tests">
+        <h2>Regression tests</h2>
         <p id="identity">Sign in to keep your rules across visits.</p>
         <div id="tests"></div>
         <div id="suite" hidden><button id="runAll">Run all</button> <a id="export" download="layoutlaw.json">Export tests</a></div>
@@ -68,6 +69,7 @@
       <section id="finds">
         <div class="split"><h2>Findings</h2><small id="repaired"></small></div>
         <div id="list"></div>
+        <button id="restart" class="quiet">Reset hunt</button>
       </section>
     </section>
     <section class="stage" aria-label="Responsive preview">
@@ -91,8 +93,9 @@
       </div>
     </section>
   </main>
-  <dialog id="accounts">
-    <form method="dialog" class="split"><h2>Sign in or sign up</h2><button>Close</button></form>
+  <dialog id="accounts" aria-labelledby="loginTitle">
+    <form method="dialog" class="split"><h2 id="loginTitle">Sign in to LayoutLaw</h2><button>Close</button></form>
+    <p id="loginSite"></p>
     <div id="cloud" hidden>
       <p>Your first sign-in creates a LayoutLaw account. Save tests and rerun them on any device.</p>
       <button id="github" type="button" class="primary" hidden>Continue with GitHub</button>

@@ -1,0 +1,55 @@
+#accountBox {
+  position:relative;display:flex;align-items:center;gap:12px;flex-shrink:0;
+  color:var(--ink);font:500 14px/1.4 system-ui,sans-serif;letter-spacing:normal
+}
+#accountBox [hidden]{display:none}
+#accountBox button{cursor:pointer;font:600 14px/1.35 system-ui,sans-serif;letter-spacing:normal}
+#accountBox .account-toggle {
+  background:transparent;border:1px solid #becac1;border-radius:9px;color:inherit;
+  min-height:44px;padding:8px 16px;display:flex;align-items:center;gap:10px;text-align:left
+}
+#accountBox #accountToggle{padding:5px 13px 5px 6px}
+#accountBox .account-toggle:hover,#accountBox .account-toggle[aria-expanded=true]{background:#e8efe7;border-color:#94ab9e}
+#accountBox .account-avatar {
+  display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
+  font:700 15px/1 system-ui,sans-serif;background:#214c3d;color:#fff
+}
+#accountBox .account-label{display:grid;max-width:155px;line-height:1.2;font-size:13px}
+#accountBox .account-label strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+#accountBox small{font:500 12px/1.4 system-ui,sans-serif;color:#456256;display:block}
+#accountBox .account-label small{font-size:11px}
+#accountBox .account-arrow{width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#accountBox [aria-expanded=true] .account-arrow{transform:translateY(2px) rotate(225deg)}
+#accountBox .guest-label{font-size:13px;color:#51655b}
+#accountBox .account-panel {
+  z-index:20;position:absolute;right:0;top:calc(100% + 10px);width:min(324px,90vw);max-height:calc(100dvh - 105px);
+  overflow:auto;overscroll-behavior:contain;background:#fffef9;box-shadow:0 12px 36px #102e2324;
+  border:1px solid var(--line);border-radius:14px;text-align:left;overflow-wrap:anywhere
+}
+#accountBox .account-info{padding:15px 19px;border-bottom:1px solid var(--line);color:#435c52;font-size:13px;line-height:1.55}
+#accountBox .account-info:first-child{background:#edf3eb}
+#accountBox .account-info strong{display:block;color:var(--ink);font-size:14px}
+#accountBox #signedName{font-size:18px}
+#accountBox .device-heading{font-weight:650;margin-bottom:4px}
+#accountBox .device-heading::before{content:'';display:inline-block;background:#267456;width:8px;height:8px;border-radius:50%;margin-right:7px}
+#accountBox details{border:0;padding:0;margin:6px 0 0}
+#accountBox summary{display:list-item;cursor:pointer;margin:0;padding:5px 0;font:600 13px/1.5 system-ui,sans-serif}
+#accountBox summary::after{content:none}
+#accountBox ul{margin:0;padding:0;list-style:none}
+#accountBox li{margin-top:7px}
+#accountBox #openTests{display:flex;justify-content:space-between;font-size:14px;font-weight:650;color:var(--ink);min-height:28px;text-decoration:none}
+#accountBox #openTests:hover{text-decoration:underline}
+#accountBox #signOut{background:transparent;color:#9e371a;width:100%;padding:15px 19px;min-height:46px;border:0;text-align:left}
+#accountBox #signOut:hover{background:#fff0e8}
+#accountBox #signOutError:not(:empty){padding:0 19px 14px;color:#9e371a}
+#accountBox :focus-visible{outline:3px solid #1770b0;outline-offset:-3px}
+@media(max-width:600px){
+  #accountBox .account-label{max-width:110px}
+  #accountBox .account-toggle{gap:7px;padding:7px 10px}
+  #accountBox .guest-label{display:none}
+}
+@media(max-width:370px){
+  #accountBox .account-label{max-width:92px}
+  #accountBox .account-avatar{display:none}
+  #accountBox #accountToggle{padding-left:10px}
+}

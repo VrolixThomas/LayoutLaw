@@ -126,3 +126,29 @@ test('production sessions survive instance changes, reject tampering and rotate 
   assert.equal((await b.sessionFor(req,res)).user.id,user.id);
   assert.equal(rotations,1);
 });
+
+test('the header requests only identity, checks the account and hides session credentials',async t=>{
+  const {req,res} = browser();
+  req.headers['user-agent'] = 'Mozilla/5.0 (Macintosh; private detail) Chrome/141 Safari/537.36';
+  const user = {id:randomUUID(),email:'hidden@example.invalid',user_metadata:{user_name:'sample-user'}};
+  const get = (action,account)=>cloudLibrary(req,res,{action,account});
+  assert.deepEqual(await get('session'),{hosted:true});
+  await assert.rejects(get('sessions',user.id),/Sign in/);
+  const sessions = [{current_browser:true,started_at:'2026-12-12T10:00:00Z',device:null}];
+  t.mock.method(globalThis,'fetch',async(path,options)=>{
+    if (path.endsWith('grant_type=pkce')) {
+      assert.equal(options.headers['User-Agent'],'LayoutLaw/1.0 (Chrome on macOS)');
+      return Response.json({user,access_token:'access',refresh_token:'refresh',expires_in:3600});
+    }
+    assert.ok(path.endsWith('/rpc/layoutlaw_sessions'));
+    assert.equal(options.headers.Authorization,'Bearer access');
+    assert.equal(options.body,'{}');
+    return Response.json(sessions);
+  });
+  await beginLogin(req,res,{provider:'github'});
+  await finishLogin(req,res,'code');
+  assert.deepEqual(await get('session'),{hosted:true,provider:'github',name:'sample-user',id:user.id});
+  await assert.rejects(get('sessions',randomUUID()),/Account changed/);
+  await assert.rejects(get('logout',randomUUID()),/Account changed/);
+  assert.deepEqual(await get('sessions',user.id),{sessions,device:'Chrome on macOS'});
+});

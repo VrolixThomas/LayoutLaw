@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
+import { browserName } from './browser-name.mjs';
 import { compile } from './public/constraints.mjs';
 import { challenges } from './public/puzzle.mjs';
 
@@ -23,9 +24,9 @@ const seconds = 30 * 24 * 3600;
 const cookie = (name, value, age) => name + '=' + value + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + age + (site ? '; Secure' : '');
 const getCookie = (req, name) => req.headers.cookie?.split(/;\s*/).find(s=>s.startsWith(name+'='))?.slice(name.length+1);
 
-async function call(path, {token, body, method = body ? 'POST' : 'GET'} = {}) {
+async function call(path, {token, body, device, method = body ? 'POST' : 'GET'} = {}) {
   const response = await fetch(url + path, { method, signal:AbortSignal.timeout(8000), redirect:'error',
-    headers: {apikey:key, 'Content-Type':'application/json', ...(token && {Authorization:'Bearer '+token})},
+    headers: {apikey:key, ...(device && {'User-Agent':'LayoutLaw/1.0 ('+device+')'}), 'Content-Type':'application/json', ...(token && {Authorization:'Bearer '+token})},
     body:body && JSON.stringify(body) });
   if (!response.ok) {
     const error = Error(response.status === 429 ? 'Please wait before trying again.' : 'Supabase could not complete this request.');
@@ -38,7 +39,7 @@ async function call(path, {token, body, method = body ? 'POST' : 'GET'} = {}) {
 
 // A fresh verifier binds both email links and GitHub redirects to this browser.
 export async function beginLogin(req, res, data) {
-  const verifier = random();
+  const verifier = (data.provider === 'github' ? 'gh.' : 'mail.') + random();
   const challenge = createHash('sha256').update(verifier).digest('base64url');
   const redirect = (site || 'http://' + req.headers.host) + '/auth/callback';
   const params = new URLSearchParams({redirect_to:redirect});
@@ -59,18 +60,21 @@ export async function beginLogin(req, res, data) {
 export async function finishLogin(req, res, code) {
   const verifier = getCookie(req,'ll_verifier');
   if (!verifier || !code) return false;
-  const auth = await call('/auth/v1/token?grant_type=pkce', {body:{auth_code:code,code_verifier:verifier}});
+  const auth = await call('/auth/v1/token?grant_type=pkce', {device:browserName(req.headers['user-agent']),body:{auth_code:code,code_verifier:verifier}});
   if (!auth.user?.id || !auth.access_token || !auth.refresh_token) return false;
-  writeSession(res,auth,Date.now()+seconds*1000);
+  writeSession(res,auth,Date.now()+seconds*1000,verifier.startsWith('gh.') ? 'github' :
+    verifier.startsWith('mail.') ? 'email' : undefined);
   return true;
 }
 
 // Large provider JWTs can exceed the browser's single-cookie limit.
 const parts = ['ll_session','ll_session_tail'];
-function writeSession(res,auth,expires) {
+function writeSession(res,auth,expires,provider) {
   const {id,email,user_metadata:meta} = auth.user;
+  provider ??= auth.user.app_metadata?.provider;
+  const name = provider === 'email' ? email : meta?.user_name || meta?.name || email;
   const session = {
-    user:{id,name:String(meta?.user_name || meta?.name || email || 'Developer').slice(0,128)},
+    user:{id,name:String(name || 'Developer').slice(0,128),provider},
     token:auth.access_token,refresh:auth.refresh_token,expires,
     renew:Date.now() + (auth.expires_in - 60) * 1000,
   };
@@ -93,7 +97,10 @@ function readSession(req) {
     const cipher = createDecipheriv('aes-256-gcm',sessionKey,sealed.subarray(0,12));
     cipher.setAuthTag(sealed.subarray(-16));
     const session = JSON.parse(Buffer.concat([cipher.update(sealed.subarray(12,-16)),cipher.final()]).toString());
-    if (session.expires > Date.now()) return session;
+    if (session.expires <= Date.now()) return;
+    // Previously issued site cookies predate the provider field.
+    session.user.provider ??= site ? 'github' : 'supabase';
+    return session;
   } catch { /* Invalid, incomplete or expired across a key rotation. */ }
 }
 
@@ -102,7 +109,7 @@ export async function sessionFor(req,res) {
   if (!session || session.renew > Date.now()) return session;
   try {
     const auth = await call('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:session.refresh}});
-    if (auth.user.id === session.user.id) return writeSession(res,auth,session.expires);
+    if (auth.user.id === session.user.id) return writeSession(res,auth,session.expires,session.user.provider);
   } catch (error) {
     if (![400,401,403].includes(error.status)) throw error;
   }
@@ -126,11 +133,13 @@ export async function cloudLibrary(req,res,data) {
   const {action} = data;
   if (action === 'logout') {
     const session = readSession(req);
+    if (session && data.account && session.user.id !== data.account) throw Error('Account changed. Reload this page.');
     res.setHeader('Set-Cookie',[...parts,'ll_verifier'].map(name=>cookie(name,'',0)));
     if (session) await call('/auth/v1/logout?scope=local',{token:session.token,method:'POST'}).catch(()=>{});
     return {};
   }
   const session = await sessionFor(req,res);
+  if (action === 'session') return {...session?.user,hosted:true};
   if (!session) {
     if (action !== 'list') throw Error('Sign in to save tests.');
     const settings = await call('/auth/v1/settings').catch(()=>null);
@@ -139,6 +148,10 @@ export async function cloudLibrary(req,res,data) {
   const {token, user} = session;
   const base = '/rest/v1/layoutlaw_rules';
   if (action !== 'list' && data.account !== user.id) throw Error('Account changed. Reload the checker.');
+  if (action === 'sessions') {
+    const sessions = await call('/rest/v1/rpc/layoutlaw_sessions',{token,body:{}});
+    return {sessions,device:browserName(req.headers['user-agent'])};
+  }
   const list = () => call(base+'?select=id,summary,tokens,repairs,runs,status,lastRun:last_run&order=created_at.asc',{token});
   if (action === 'save') {
     const {summary,tokens,repairs} = data;

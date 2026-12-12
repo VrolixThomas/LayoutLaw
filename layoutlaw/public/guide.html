@@ -5,19 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LayoutLaw · Tests for your repository</title>
   <link rel="stylesheet" href="./landing.css">
+  <link rel="stylesheet" href="./account.css">
+  <script type="module" src="./account.mjs"></script>
 </head>
 <body id="top">
   <header class="wrap mast">
     <a class="wordmark" href="./"><i aria-hidden="true"></i>LayoutLaw</a>
-    <nav aria-label="Guide"><a href="#saved">Saved tests</a><a href="#repo">Your repo</a><a href="#agents">AI agents</a></nav>
+    <nav aria-label="Guide"><a href="#saved">Saved tests</a><a href="#repo">Your repo</a><a href="#agents">AI agents</a><a class="mobile-checker" href="./checker">Checker ↗</a></nav>
     <a class="button" href="./checker">Open checker ↗</a>
+    <div id="accountBox"><button type="button" class="account-toggle" disabled>Checking account…</button></div>
   </header>
   <main class="wrap guide">
     <h1>Keep the fix<br>working.</h1>
     <p class="lead">Turn an expectation into a repeatable test. Run it after every change, whether a developer or an AI agent wrote the CSS.</p>
     <section id="saved">
       <h2>Save a browser test</h2>
-      <p>Run the <a href="./checker?demo=repair-edge">five-pixel example</a>. Choose <strong>Apply fix &amp; recheck</strong>, then <strong>Save as test</strong>. Sign in to save your rules. Open email links in the browser that requested them. If you are using local accounts instead, keep your sign-in key private.</p>
+      <p>Run the <a href="./checker?demo=repair-edge">five-pixel example</a>. Choose <strong>Apply fix &amp; recheck</strong>, then <strong>Save as test</strong>. The account button at the top right shows who is signed in. Open it to see the current browser and other sessions, jump to your saved tests, or sign out on this site. A local server and the live site have separate sign-ins.</p>
       <p>Under <strong>Regression tests</strong>, select a saved rule or choose <strong>Run all</strong>. Each test keeps its interpreted constraint and active preview fixes. The checker loads the latest demo CSS and measures the page again. It records the last result, time and run count under your account.</p>
       <p>Choose <strong>Export tests</strong> to download <code>layoutlaw.json</code>. The exported rules still refer to the built-in demo. Run them against this checkout with the command below. Browser-only rules return an inconclusive result in the command line.</p>
       <pre><code>node layoutlaw/verify-rules.mjs ./layoutlaw.json</code></pre>

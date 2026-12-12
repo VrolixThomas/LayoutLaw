@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { browserName } from './browser-name.mjs';
 import { compile } from './public/constraints.mjs';
 import { challenges } from './public/puzzle.mjs';
 
@@ -21,10 +22,10 @@ function session(req) {
   return {key,account,digest};
 }
 
-function signIn(res,key,account) {
+function signIn(req,res,key,account) {
   const token = randomBytes(32).toString('hex');
   account.sessions = account.sessions.filter(s=>s.expires>Date.now()).slice(-9);
-  account.sessions.push({digest:hash(token),expires:Date.now()+lifetime*1000});
+  account.sessions.push({digest:hash(token),expires:Date.now()+lifetime*1000,device:browserName(req.headers['user-agent'])});
   write(key,account);
   setCookie(res,key+'.'+token);
 }
@@ -61,20 +62,27 @@ export function accountId(req) {
 export function library(req,res,body) {
   const action = body?.action;
   let {key,account,digest} = session(req);
+  if (action === 'session') return account ? {id:account.id,name:account.name} : {};
+  if (action === 'sessions' && account && body.account === account.id) {
+    return {device:browserName(req.headers['user-agent']),sessions:account.sessions.filter(s=>s.expires>Date.now()).map(s=>({
+      current_browser:s.digest===digest,started_at:new Date(s.expires-lifetime*1000),device:s.device,
+    }))};
+  }
   let issued;
   if (action === 'create') {
     if (typeof body.name !== 'string' || !body.name.trim() || body.name.length>48) throw Error('Enter a profile name.');
     issued = randomBytes(32).toString('hex');
     key = hash(issued);
     account = {id:randomUUID(),name:body.name.trim(),memory:randomUUID(),rules:[],sessions:[]};
-    signIn(res,key,account);
+    signIn(req,res,key,account);
   } else if (action === 'login') {
     if (typeof body.key !== 'string' || !/^[a-f0-9]{64}$/.test(body.key)) throw Error('Unknown account key.');
     key = hash(body.key);
     account = read(key);
     if (!account) throw Error('Unknown account key.');
-    signIn(res,key,account);
+    signIn(req,res,key,account);
   } else if (action === 'logout') {
+    if (account && body.account && account.id !== body.account) throw Error('Account changed. Reload this page.');
     if (account) {
       account.sessions = account.sessions.filter(s=>s.digest!==digest);
       write(key,account);

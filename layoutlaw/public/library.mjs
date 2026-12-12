@@ -1,3 +1,4 @@
+import { accountName, accountRequest, announceSession, displayAccount, watchSession } from './account.mjs';
 import { challenges } from './puzzle.mjs';
 
 const $ = id => document.getElementById(id);
@@ -5,16 +6,13 @@ export async function connectLibrary({snapshot,rerun,busy}) {
   const online = document.documentElement.hasAttribute('data-hosted');
   $('emailLogin').hidden = $('emailNote').hidden = online;
   let profile = {hosted:online};
-  $('account').disabled = true;
+  $('loginSite').textContent = 'This browser · '+location.host;
   let queued;
   let running = false;
   const notice = text => { $('testStatus').textContent = text; };
 
   async function request(action,fields={}) {
-    const response = await fetch('./library',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({action,account:profile.id,...fields})});
-    if (!response.ok) throw Error(await response.text());
-    profile = await response.json();
+    profile = await accountRequest(action,{account:profile.id,...fields});
     render();
   }
 
@@ -37,13 +35,14 @@ export async function connectLibrary({snapshot,rerun,busy}) {
 
   function render() {
     const {name,rules=[]} = profile;
-    $('account').textContent = name ? 'Sign out' : 'Sign in';
     $('access').hidden = Boolean(profile.hosted);
     $('cloud').hidden = !profile.hosted;
     $('github').hidden = !profile.github;
-    $('account').disabled = false;
     if (online && !name && !profile.github) $('accessStatus').textContent = 'GitHub sign-in is unavailable. Reload to try again.';
-    $('identity').textContent = name ? name + ' · ' + rules.length + ' saved' : 'Sign in to save your rules and rerun them after changes.';
+    $('identity').textContent = name ? rules.length+' saved for '+accountName(profile) :
+      'Guest mode · Sign in to save and rerun your tests.';
+    $('memory').querySelector('small').textContent = 'Coere remembers custom rules and replies for '+
+      (name ? accountName(profile) : 'this browser')+'.';
     $('tests').replaceChildren();
     $('suite').hidden = !rules.length;
     for (const rule of rules) {
@@ -71,12 +70,6 @@ export async function connectLibrary({snapshot,rerun,busy}) {
     $('export').href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(suite,null,2));
   }
   $('runAll').onclick = () => execute(profile.rules);
-  $('account').onclick = async () => {
-    if (busy() || running) return;
-    if (!profile.id) { $('accounts').showModal(); return; }
-    try { await request('logout'); location.assign('./checker'); }
-    catch (error) { notice(error.message); }
-  };
   $('saveTest').onclick = async () => {
     if (busy() || running) return;
     const test = snapshot();
@@ -128,6 +121,7 @@ export async function connectLibrary({snapshot,rerun,busy}) {
       try {
         await request(action,action === 'create' ? {name:$('profileName').value} : {key:$('accessKey').value.trim()});
         signedIn = true;
+        announceSession();
         $('accessKey').value = '';
         $('access').hidden = true;
         $('accessStatus').textContent = '';
@@ -155,17 +149,26 @@ export async function connectLibrary({snapshot,rerun,busy}) {
     $('accessStatus').textContent = '';
   };
   try { await request('list'); }
-  catch { $('account').disabled = true; notice('Test storage unavailable. Reload to reconnect.'); }
+  catch {
+    displayAccount(null);
+    notice('Account unavailable. Retry the account check to reconnect.');
+    $('saveTest').disabled = true;
+    return {};
+  }
+  displayAccount(profile,{signIn:()=>$('accounts').showModal(),busy:()=>busy() || running});
+  watchSession(profile);
   const login = new URLSearchParams(location.search).get('login');
   if (login) history.replaceState(null,'','./checker');
   if (login === 'start' || login === 'failed') {
-    if (profile.id || $('account').disabled) $('library').scrollIntoView({block:'center'});
+    if (profile.id) $('accountToggle').click();
     else {
       if (login === 'failed') $('accessStatus').textContent = 'Sign-in did not finish. Please try again in this browser.';
       $('accounts').showModal();
     }
   }
   if (login === 'ok' && profile.id) {
+    announceSession();
+    notice('Signed in as '+accountName(profile)+'.');
     try {
       const pending = JSON.parse(localStorage.getItem(pendingKey) || 'null');
       localStorage.removeItem(pendingKey);
@@ -174,7 +177,7 @@ export async function connectLibrary({snapshot,rerun,busy}) {
         notice('Test saved.');
       }
     } catch { notice('Signed in. Run your test again to save it.'); }
-    $('library').scrollIntoView({block:'nearest'});
   }
+  if (location.hash === '#library') $('library').scrollIntoView({block:'start'});
   return {id:profile.id,ai:profile.ai,memory:profile.memory};
 }
