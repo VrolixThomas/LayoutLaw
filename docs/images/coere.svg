@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="580" viewBox="0 0 680 580" role="img" aria-labelledby="title description">
+  <title id="title">Reusing a preference with Coere</title>
+  <desc id="description">A developer asks to use their usual minimum button height. Coere returns 48 pixels. LayoutLaw checks that the Verify button is at least 48 pixels tall.</desc>
+  <defs>
+    <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse">
+      <path d="M34 0H0V34" fill="none" stroke="#cbdaca" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <rect width="680" height="580" fill="#fafaf5"/>
+  <rect x="11" y="21" width="657" height="552" rx="16" fill="#dfe6d9"/>
+  <rect x="11" y="12" width="657" height="549" rx="16" fill="#fff" stroke="#98a99c" stroke-width="2"/>
+  <rect x="12" y="80" width="655" height="367" fill="#e4ede3"/>
+  <rect x="12" y="80" width="655" height="367" fill="url(#grid)"/>
+  <path d="M12 80H668M12 447H668" stroke="#a9baa9" stroke-width="1.5"/>
+  <g fill="#142f29" font-family="Helvetica, Arial, sans-serif">
+    <text x="44" y="53" font-size="24" font-weight="bold">Coere memory</text>
+    <text x="634" y="52" text-anchor="end" font-family="monospace" font-size="21" fill="#23634a" font-weight="bold">Example</text>
+    <rect x="61" y="116" width="559" height="96" rx="12" fill="#fff" stroke="#98a99c" stroke-width="2"/>
+    <text x="340" y="156" font-size="27" text-anchor="middle">“Use my preferred minimum height</text>
+    <text x="340" y="188" font-size="27" text-anchor="middle">for the Verify button.”</text>
+    <path d="M340 214v46m-12-13 12 13 12-13" stroke="#225041" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="61" y="281" width="559" height="124" rx="12" fill="#153a31"/>
+    <text x="90" y="334" font-size="24" fill="#dcebe0">Saved preference</text>
+    <text x="90" y="372" font-size="29" fill="#fff" font-weight="bold">Minimum height</text>
+    <text x="589" y="361" text-anchor="end" font-size="55" font-weight="bold" fill="#fff">48 px</text>
+    <text x="44" y="516" font-size="24" font-weight="bold">Rule</text>
+    <text x="636" y="516" font-family="monospace" font-weight="bold" font-size="26" text-anchor="end">Verify height ≥ 48 px</text>
+  </g>
+</svg>

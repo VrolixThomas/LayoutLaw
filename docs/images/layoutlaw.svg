@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="104" viewBox="0 0 104 104" role="img" aria-labelledby="name">
+  <title id="name">LayoutLaw</title>
+  <rect x="1" y="1" width="102" height="102" rx="22" fill="#fafaf5" stroke="#b8c9bc" stroke-width="2"/>
+  <g transform="rotate(-8 52 52)">
+    <path d="M33 21h50v50H33z" fill="#ff683b"/>
+    <path d="M21 21h62v62H21z" fill="none" stroke="#142f29" stroke-width="4"/>
+  </g>
+</svg>
