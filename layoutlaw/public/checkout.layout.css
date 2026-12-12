@@ -1,0 +1,21 @@
+[data-law="buy"] {
+  position: fixed;
+  box-sizing: border-box;
+  left: 16px;
+  right: 16px;
+  bottom: 96px;
+  height: 3.5rem;
+}
+
+[data-law="banner"] {
+  position: fixed;
+  box-sizing: border-box;
+  left: 0px;
+  right: 0px;
+  bottom: 0px;
+  height: 5.5rem;
+}
+
+.fixed [data-law="buy"] {
+  bottom: calc(5.5rem + 8px);
+}

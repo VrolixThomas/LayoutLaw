@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LayoutLaw · Tests for your repository</title>
+  <link rel="stylesheet" href="./landing.css">
+</head>
+<body id="top">
+  <header class="wrap mast">
+    <a class="wordmark" href="./"><i aria-hidden="true"></i>LayoutLaw</a>
+    <nav aria-label="Guide"><a href="#saved">Saved tests</a><a href="#repo">Your repo</a><a href="#agents">AI agents</a></nav>
+    <a class="button" href="./checker">Open checker ↗</a>
+  </header>
+  <main class="wrap guide">
+    <h1>Keep the fix<br>working.</h1>
+    <p class="lead">Turn an expectation into a repeatable test. Run it after every change, whether a developer or an AI agent wrote the CSS.</p>
+    <section id="saved">
+      <h2>Save a browser test</h2>
+      <p>Run the <a href="./checker?demo=repair-edge">five-pixel example</a>. Choose <strong>Apply fix &amp; recheck</strong>, then <strong>Save as test</strong>. Create a local account and keep the sign-in key somewhere private. Anyone with that key can access your tests on this server.</p>
+      <p>Under <strong>Regression tests</strong>, select a saved rule or choose <strong>Run all</strong>. Each test keeps its interpreted constraint and active preview fixes. The checker loads the latest demo CSS and measures the page again. It records the last result, time and run count under your account.</p>
+      <p>Choose <strong>Export tests</strong> to download <code>layoutlaw.json</code>. The exported rules still refer to the built-in demo. Run them against this checkout with the command below. Browser-only rules return an inconclusive result in the command line.</p>
+      <pre><code>node layoutlaw/verify-rules.mjs ./layoutlaw.json</code></pre>
+    </section>
+    <section id="repo">
+      <h2>Check another repository</h2>
+      <p>Install Node 22 and Lean 4.19.0. Keep a checkout of LayoutLaw next to your app. From the LayoutLaw repository root, install its dependencies and run the included checkout example.</p>
+      <pre><code>npm --prefix layoutlaw ci
+npm --prefix layoutlaw run verify</code></pre>
+      <p>In your app, import a dedicated positioning stylesheet for two elements. Keep colors, typography and other unrelated styles in a separate file. Here the Pay button must stay at least 8 px above a fixed notice.</p>
+      <h3>checkout.css</h3>
+      <pre><code>.pay {
+  position: fixed;
+  box-sizing: border-box;
+  right: 16px;
+  width: 140px;
+  height: 48px;
+  bottom: calc(4rem + 8px);
+}
+.notice {
+  position: fixed;
+  box-sizing: border-box;
+  left: 0px;
+  right: 0px;
+  height: 4rem;
+  bottom: 0px;
+}</code></pre>
+      <p>Commit the following file alongside your CSS. Change the selectors and the stylesheet path to match your app. Paths resolve from the rules file.</p>
+      <h3>layoutlaw.json</h3>
+      <pre><code>{
+  "version": 1,
+  "rules": [{
+    "name": "Leave eight pixels above the checkout notice",
+    "stylesheet": "checkout.css",
+    "action": ".pay",
+    "obstacle": ".notice",
+    "kind": "above",
+    "px": 8
+  }]
+}</code></pre>
+      <p>From the app directory, run the verifier after building the CSS. Use the same command in CI with a pinned checkout of LayoutLaw. Change the gap to 7 px to see a failing test, then restore 8 px and run again.</p>
+      <pre><code>node ../zerotodemo/layoutlaw/verify-rules.mjs layoutlaw.json</code></pre>
+      <h3>Which rules work on another site?</h3>
+      <dl>
+        <dt><code>above</code></dt><dd>The action ends at least <code>px</code> pixels above the obstacle.</dd>
+        <dt><code>disjoint</code></dt><dd>The boxes never overlap. Touching edges are allowed. Omit <code>px</code>.</dd>
+        <dt><code>minHeight</code></dt><dd>The action stays at least <code>px</code> pixels tall. The stylesheet still describes both boxes.</dd>
+      </dl>
+      <p>The verifier models a small CSS subset. Use simple class, ID or tag selectors, fixed border boxes, explicit bottom and right offsets, height, and either width or left. An absolutely positioned action may specify one fixed <code>parent</code> selector and must have an explicit width. Use whole px, rem in sixteenths, sums and min/max-width queries in px.</p>
+      <p>The command checks the supplied stylesheet. Check the actual DOM and any other CSS that might override its geometry separately. The README describes a same-origin browser integration for two-element overlap rules.</p>
+    </section>
+    <section id="agents">
+      <h2>Give your agent a test</h2>
+      <p>Put this instruction in your repo’s agent guide. Adapt the path to your checkout.</p>
+      <pre><code>Before editing a layout, write the intended constraint in layoutlaw.json. Preserve existing rules. Run the tests on the original CSS, implement the change, then rebuild and run again.
+
+node ../zerotodemo/layoutlaw/verify-rules.mjs layoutlaw.json
+
+Read the JSON results. If a counterexample appears, reproduce its width, height and root font scale, fix the CSS and rerun. Keep the rule and threshold intact. Report any unsupported model. Finish only when every required rule is proved.</code></pre>
+      <p>The command writes JSON to standard output. It does not need a browser, a Codex account or a Coere key.</p>
+      <dl>
+        <dt>Exit 0</dt><dd>Lean proved every rule for the supplied CSS model.</dd>
+        <dt>Exit 1</dt><dd>At least one counterexample. Read <code>witness</code> for a failing screen.</dd>
+        <dt>Exit 2</dt><dd>Invalid input or an inconclusive check. Read <code>reason</code> or <code>error</code>. This takes precedence over exit 1.</dd>
+      </dl>
+    </section>
+  </main>
+  <footer class="wrap"><a href="./">← LayoutLaw home</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

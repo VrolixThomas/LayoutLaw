@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "name": "Leave eight pixels above the checkout notice",
+      "stylesheet": "checkout.css",
+      "action": ".pay",
+      "obstacle": ".notice",
+      "kind": "above",
+      "px": 8
+    },
+    {
+      "name": "Keep Pay at least 44 pixels tall",
+      "stylesheet": "checkout.css",
+      "action": ".pay",
+      "obstacle": ".notice",
+      "kind": "minHeight",
+      "px": 44
+    }
+  ]
+}

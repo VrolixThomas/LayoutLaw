@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LayoutLaw — Responsive layout verification</title>
+<link rel="stylesheet" href="./demo.css"><link rel="stylesheet" href="./demo.layout.css"></head>
+<body>
+<header class="project-nav"><a class="brand" href="./" target="_top"><span class="brand-frame" aria-hidden="true"><i></i></span>LayoutLaw</a>
+<nav aria-label="Project"><a href="#translation">How it works</a><a href="./checker" target="_top">Rule checker ↗</a></nav></header>
+<main id="overview">
+<section class="hero"><div class="intro"><p class="edition">Zero To Demo <span>/</span> Hasselt</p>
+<h1>Will it<br><em>overlap?</em></h1>
+<p class="lead">Give LayoutLaw a rule in plain language. See where a responsive layout breaks, then inspect the proof behind the fix.</p>
+<a class="read" href="#translation">Follow a rule <span>↓</span></a></div>
+<figure class="specimen"><figcaption><span>Figure 01</span> Rectangle separation</figcaption>
+<div class="drawing"><div class="dimension">Viewport</div>
+<div class="wire"><div class="wire-header"><i></i><i></i><i></i></div><div class="wire-content"><span></span><span></span></div>
+<div class="wire-action">A <span>Action</span></div><div class="wire-gap">↕</div><div class="wire-footer">B <span>Footer</span></div></div></div>
+<div class="formula"><span>Rule</span><code>A.bottom ≤ B.top</code></div></figure></section>
+<section id="translation"><p class="edition">Inside the check</p><h2>From a class to a proof</h2>
+<div class="steps">
+<article><h3>Describe the rule</h3><code>Keep A inside B</code><p>Tell Codex what must hold. Check which elements and measurements it chose.</p></article>
+<article><h3>Measure the page</h3><code>A.right ≤ B.right</code><p>LayoutLaw compares the rendered edges at different viewport and text sizes. Open a failing screen to see the issue.</p></article>
+<article><h3>Inspect the proof</h3><code>theorem result</code><p>Lean checks the recorded numbers. For supported CSS models, it can also prove a rule across an entire range of screens.</p></article>
+</div>
+</section>
+</main>
+<div class="action-dock"><a class="verify" href="./checker" target="_top"><span class="label-slot"><span class="verify-label">Verify this page</span></span><span>↗</span></a>
+</div>
+<footer><strong>LayoutLaw</strong><div><span id="viewport"></span><span>Zero To Demo</span></div></footer>
+<script type="module">
+function measure() {
+  document.querySelector('#viewport').textContent = innerWidth + ' × ' + innerHeight;
+}
+addEventListener('resize', measure);
+measure();
+</script></body></html>

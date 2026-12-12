@@ -1,0 +1,22 @@
+.action-dock { @apply fixed box-border right-2 bottom-0 w-48 h-48; }
+.verify {
+  @apply absolute box-border right-4 w-40 h-12 bottom-[calc(4rem+8px)];
+}
+footer {
+  @apply fixed box-border left-0 right-0 bottom-0 h-16;
+}
+
+/* Phone: a compact footer was assumed when placing the action. */
+@media (max-width: 419px) {
+  .verify { @apply bottom-10; }
+}
+
+/* Small tablet: the footer gets a second row. */
+@media (min-width: 640px) and (max-width: 767px) {
+  footer { @apply h-24; }
+}
+
+.layout-repaired .verify { @apply bottom-[calc(4rem+8px)]; }
+@media (min-width: 640px) and (max-width: 767px) {
+  .layout-repaired .verify { @apply bottom-[calc(6rem+8px)]; }
+}

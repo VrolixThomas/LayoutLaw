@@ -1,0 +1,16 @@
+{
+  "name": "layoutlaw-demo",
+  "private": true,
+  "scripts": {
+    "build": "node build-demo.mjs",
+    "start": "node server.mjs",
+    "test": "node --test check.test.mjs coere.test.mjs regression.test.mjs",
+    "coere:check": "node scripts/coere-check.mjs",
+    "verify": "node verify-rules.mjs examples/store/layoutlaw.json"
+  },
+  "dependencies": {
+    "@coere/forge": "^0.1.1",
+    "postcss": "8.5.6",
+    "tailwindcss": "3.4.17"
+  }
+}

@@ -1,0 +1,72 @@
+*{box-sizing:border-box}
+:root{color:#202323;background:#f7f5ef;font-family:"DM Sans",system-ui,sans-serif;scroll-behavior:smooth}
+body{margin:0}a{color:inherit;text-decoration:none}a:focus-visible{outline:3px solid #185b9b;outline-offset:3px}
+.project-nav,main{width:min(1190px,90%);margin:auto}.project-nav{height:80px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #b5b4aa}
+.brand{font:700 23px Georgia,serif;letter-spacing:-1px;display:flex;align-items:center;gap:11px}.brand-frame{display:grid;place-items:center;width:32px;height:32px;border:1px solid #adb3a4;border-radius:6px;flex:none}
+.brand i{position:relative;width:20px;height:20px}
+.brand i::before{content:"";position:absolute;inset:0;box-shadow:inset 4px -4px #f7f5ef;background:#f35832;border:1px solid #242424;transform:rotate(-8deg)}
+nav{display:flex;gap:24px;font-size:13px;font-weight:600}nav a:hover,.read:hover{text-decoration:underline}
+main{padding-bottom:240px}.hero{padding:clamp(35px,6vw,84px) 0;display:grid;grid-template-columns:1fr .95fr;gap:7%;align-items:center;border-bottom:1px solid #b5b4aa}
+.edition,figcaption,.dimension,.formula span,.wire,.steps h3,footer div,.read{font:600 12px/1.5 "IBM Plex Mono",ui-monospace,monospace}
+.edition{margin:0 0 18px;letter-spacing:.07em;text-transform:uppercase}.edition span{color:#b74930;padding:0 5px}
+h1,h2,.lead{margin:0}h1{font:500 clamp(62px,7vw,108px)/.93 "Instrument Serif",Georgia,serif;letter-spacing:-.07em}
+h1 em{font-weight:400;color:#ae3821}.lead{font-size:clamp(16px,1.35vw,21px);line-height:1.55;max-width:39ch;margin:25px 0}
+.read{border-bottom:1px solid #444;padding:3px 0}.read span{margin-left:10px}
+.specimen{margin:0;background:#e8ecdf;border:1px solid #929889;box-shadow:5px 5px 0 #d9dccf}
+figcaption,.formula{padding:13px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+figcaption{border-bottom:1px solid #adb3a4}figcaption span,.dimension,.formula span{color:#455447}
+.drawing{padding:20px 15% 28px;background-image:linear-gradient(#87927f20 1px,transparent 1px),linear-gradient(90deg,#87927f20 1px,transparent 1px);background-size:18px 18px}
+.dimension{text-align:center;font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+.wire{background:#fbfaf6;border:1px solid #465346;border-radius:4px;padding:12px;box-shadow:4px 4px 0 #b8c2ad}
+.wire-header{display:flex;gap:4px;border-bottom:1px solid #bec5b6;padding-bottom:8px}.wire-header i{width:5px;height:5px;border-radius:50%;background:#687067}
+.wire-content{padding:20px 3px}.wire-content span{display:block;width:45%;height:4px;background:#d3d8cb;margin:5px 0}.wire-content span+span{width:30%}
+.wire-action,.wire-footer{padding:8px 12px;display:flex;gap:14px}.wire-action{position:relative;background:#f8bc9e;border:1px solid #95412d;width:max-content;margin-left:auto}
+.wire-gap{text-align:right;padding-right:24px;line-height:18px}.wire-footer{background:#dae4d5;border:1px solid #5b7360}.formula{border-top:1px solid #adb3a4}
+#translation{padding:40px 0}h2{font:normal clamp(30px,4vw,48px)/1.1 Georgia,serif;letter-spacing:-.05em}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:24px}.steps h3{margin:0 0 12px}.steps code{color:#963a20;font-size:16px}.steps p{max-width:36ch;line-height:1.5;font-size:15px}
+.verify{display:flex;align-items:center;justify-content:space-evenly;color:#fff;background:#a9361e;border-radius:4px;font-weight:700;font-size:.875rem;z-index:2}
+footer{z-index:3;display:flex;justify-content:space-between;align-items:center;background:#24372c;color:#f6f7ed;padding:0 5%;border-top:1px solid #122118}
+footer strong{font:600 19px Georgia,serif}footer div{display:flex;gap:24px;align-items:center}footer span+span{border-left:1px solid #849587;padding-left:22px}
+@media(min-width:640px) and (max-width:767px){footer div{flex-direction:column;align-items:flex-end;gap:5px}footer span+span{border:0}}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.specimen{margin-top:30px;max-width:480px}.project-nav{height:58px}.steps{grid-template-columns:1fr;gap:8px}.drawing{padding:12px 18% 18px}nav{gap:12px}.lead{margin:17px 0}}
+@media(max-width:430px){nav a:first-child{display:none}.drawing{padding:9px 16%}.wire-content{padding:8px 3px}.project-nav,main{width:90%}footer div{gap:8px;font-size:10px}footer span+span{padding-left:8px}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+
+.action-dock{pointer-events:none;z-index:2}.verify{pointer-events:auto}
+
+/* Each fault lives in the page itself. The workbench can preview repairs independently. */
+nav a{display:flex;align-items:center;height:44px;min-height:44px}
+@media(min-width:431px) and (max-width:515px){
+  html:not(.repair-figure) .specimen{min-width:540px}
+}
+@media(min-width:850px) and (max-width:960px){
+  html:not(.repair-target) nav a:last-child{min-height:20px;align-self:center;height:20px}
+}
+@media(min-width:1024px) and (max-width:1130px){
+  html:not(.repair-copy) .lead{max-height:36px;overflow:hidden}
+}
+@media(max-height:600px){
+  html:not(.repair-link) .read{display:none}
+}
+
+.law-outline{outline:3px dashed #e75021!important;outline-offset:-3px}
+
+nav a:first-child{position:relative}
+.formula{padding-left:20px}
+.label-slot{overflow:hidden;flex:none}
+.verify-label{display:block;width:8rem;white-space:nowrap;text-align:center}
+@media(min-width:768px) and (max-width:849px){
+  html:not(.repair-nav) nav a:first-child{left:42px}
+}
+@media(min-width:516px) and (max-width:639px){
+  html:not(.repair-padding) .formula{padding-left:4px}
+}
+@media(min-width:1131px) and (max-width:1279px){
+  html:not(.repair-mark) .brand i{left:12px}
+}
+@media(min-width:961px) and (max-width:1023px){
+  html:not(.repair-label) .label-slot{max-width:156px}
+}
+@media(min-width:913px) and (max-width:917px){
+  html:not(.repair-edge) .wire-action{left:38px}
+}

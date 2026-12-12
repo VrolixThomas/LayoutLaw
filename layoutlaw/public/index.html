@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LayoutLaw · Rule checker</title><link rel="stylesheet" href="./style.css"></head>
+<body><header class="mast"><b>LayoutLaw</b><span>Responsive layout verifier</span></header>
+<main><section class="work"><h1>Check a layout rule</h1>
+<form id="checker"><label for="rule">Rule in plain language</label>
+<textarea id="rule" rows="2" maxlength="240" required>The footer must never cover the Verify button.</textarea>
+<p id="scope">Check the Verify button against the footer. Touching edges are allowed.</p>
+<button id="check">Check rule</button></form>
+<section id="report" hidden aria-live="polite"><h2 id="verdict"></h2><p id="description"></p><p id="browser"></p>
+<button type="button" id="toggle"></button>
+<details id="proof"><summary>Inspect Lean proof</summary>
+<p id="proof-rule"></p><h3>Resolved rule and positioning parents</h3><pre id="resolution"></pre><p id="parents"></p><h3>Checked theorem</h3><pre id="theorem"></pre>
+<h3>Checker output</h3><pre id="checker-output"></pre>
+<details><summary>Compiled layout CSS</summary><p id="sheet-path"></p><pre id="layout-css"></pre></details>
+<details><summary>Complete Lean source</summary><pre id="source"></pre></details>
+<p><a id="download" download="LayoutLawResult.lean">Download checked Lean file</a></p></details></section>
+<p id="message" role="status"></p></section>
+<section class="preview"><div class="preview-title"><h2>Site replay</h2><a id="open-site" href="./demo" target="_blank" rel="noopener">Open full site ↗</a></div>
+<div class="sizes"><label for="preset">Viewport</label><select id="preset"><option value="desktop">Desktop · 1440 × 900</option><option value="tablet">Tablet · 744 × 900</option><option value="phone">Phone · 390 × 844</option><option value="largeText">Small phone · 150% text</option></select>
+<output id="gap" aria-live="polite"></output></div>
+<div class="stage"><div class="phone"><iframe id="preview" title="Website at the selected viewport"></iframe></div></div></section>
+</main><script type="module" src="./app.mjs"></script></body></html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LayoutLaw · The layout hunt</title>
+  <link rel="stylesheet" href="./hunt.css">
+</head>
+<body>
+  <header class="mast">
+    <a class="logo" href="./" aria-label="LayoutLaw home"><i></i>LayoutLaw</a>
+    <div class="session"><span id="connection">Checking Codex…</span><button id="restart">Reset hunt</button></div>
+  </header>
+  <main>
+    <section class="sidebar">
+      <div class="objective">
+        <div class="split"><h1>Layout hunt</h1><output id="score" aria-live="polite"></output></div>
+        <div class="meter" id="meter" aria-hidden="true"></div>
+        <p id="goal">Find ten flaws in one responsive page. Try a demo or write your own rule.</p>
+      </div>
+      <form id="form">
+        <label class="sr" for="demos">Run a demo rule</label>
+        <select id="demos" disabled><option value="">Run a demo rule…</option></select>
+        <label for="rule">What should always be true?</label>
+        <textarea id="rule" maxlength="400" required rows="3" placeholder="Describe a layout rule in your own words…"></textarea>
+        <div class="split"><button type="button" class="quiet" id="hint">Need a hint?</button>
+          <button type="submit" class="primary" id="check" disabled>Check rule <span>↗</span></button></div>
+        <div id="clue" hidden>
+          <p id="clueText"></p>
+          <button type="button" id="useHint">Use this rule</button>
+          <button type="button" id="nextHint">Another hint</button>
+        </div>
+      </form>
+      <div id="memory" hidden>
+        <small>Coere remembers custom rules and replies for the active profile.</small>
+        <button type="button" class="quiet" id="forget">Forget memory</button>
+        <small id="memoryStatus" role="status"></small>
+      </div>
+      <div role="status" id="status"></div>
+      <section id="result" hidden>
+        <small id="engine"></small>
+        <h2 id="verdict"></h2>
+        <p id="readback"></p>
+        <dl id="totals" hidden>
+          <div><dt>Modeled combinations</dt><dd id="total"></dd></div>
+          <div><dt>Passing</dt><dd id="passing"></dd></div>
+          <div><dt>Failing</dt><dd id="failing"></dd></div>
+        </dl>
+        <p id="coverage"></p>
+        <div id="boundaries" role="group" aria-label="Compare nearby widths" hidden></div>
+        <div id="fact"></div>
+        <p id="evidence"></p>
+        <p id="solution"></p>
+        <div class="actions">
+          <button class="primary" id="repair">Apply fix &amp; recheck</button>
+          <button id="proof">Inspect proof</button>
+          <button id="saveTest">Save as test</button>
+        </div>
+      </section>
+      <section id="library">
+        <div class="split"><h2>Regression tests</h2><button class="quiet" id="account">Sign in</button></div>
+        <p id="identity">Create a local account to keep your rules across visits.</p>
+        <div id="tests"></div>
+        <div id="suite" hidden><button id="runAll">Run all</button> <a id="export" download="layoutlaw.json">Export tests</a></div>
+        <p id="testStatus" role="status"></p>
+        <a href="./guide#saved">Using tests in a repo ↗</a>
+      </section>
+      <section id="finds">
+        <div class="split"><h2>Findings</h2><small id="repaired"></small></div>
+        <div id="list"></div>
+      </section>
+    </section>
+    <section class="stage" aria-label="Responsive preview">
+      <div class="tools">
+        <label class="sr" for="device">Screen preset</label><select id="device"></select>
+        <div class="dims">
+          <input type="number" aria-label="Viewport width" min="320" max="3840" id="width">
+          <span>×</span>
+          <input type="number" aria-label="Viewport height" min="480" max="2160" id="height">
+        </div>
+        <label for="scale" class="sr">Root font scale</label><select id="scale"></select>
+        <a href="./demo" target="_blank" rel="noopener">Demo page ↗</a>
+      </div>
+      <div class="canvas" id="canvas">
+        <div id="frame"><iframe title="LayoutLaw demo site" id="preview" src="./demo"></iframe></div>
+      </div>
+      <div class="screenbar">
+        <span id="position">Explore screen sizes</span>
+        <div id="walk" hidden><button id="previous" aria-label="Previous failure">←</button><button id="next" aria-label="Next failure">→</button></div>
+        <button id="marks" aria-pressed="false" disabled>Show edges</button>
+      </div>
+    </section>
+  </main>
+  <dialog id="accounts">
+    <form method="dialog" class="split"><h2>Local account</h2><button>Close</button></form>
+    <div id="access">
+      <p>Save tests on this server. Your account key lets you sign in again from another browser on this server.</p>
+      <form id="create"><label for="profileName">Display name</label><input id="profileName" required maxlength="48" autocomplete="off"><button class="primary">Create account</button></form>
+      <form id="login"><label for="accessKey">Already have an account?</label><input id="accessKey" type="password" placeholder="Account key" required autocomplete="off"><button>Sign in</button></form>
+    </div>
+    <div id="keyInfo" hidden><p>Keep this key private. You’ll need it to sign in again. It appears only once.</p><pre id="newKey"></pre>
+      <button id="continue" class="primary">I saved my key</button>
+    </div>
+    <p role="status" id="accessStatus"></p>
+  </dialog>
+  <dialog id="details">
+    <form method="dialog" class="split"><h2>Proof inspector</h2><button>Close</button></form>
+    <p id="scope"></p>
+    <h3>Interpreted constraint</h3><pre id="expression"></pre>
+    <h3>Measured values</h3><pre id="values"></pre>
+    <h3>Lean checker</h3><pre id="log"></pre>
+    <details><summary>Complete Lean source</summary><pre id="source"></pre></details>
+    <details id="css"><summary>Model CSS</summary><pre id="styles"></pre></details>
+    <a id="download" download="LayoutLaw.lean">Download Lean file ↓</a>
+    <p><a id="pair" download="VerifyFooter.lean">Download Verify and footer proof ↓</a></p>
+    <p><a id="measurements" download="BrowserObservations.lean">Download measurement proof ↓</a></p>
+  </dialog>
+  <dialog id="confirm">
+    <h2>Start a new hunt?</h2><p>This clears your discoveries and restores all ten flaws in this browser.</p>
+    <form method="dialog" class="actions"><button>Cancel</button><button id="clear" class="primary">Reset hunt</button></form>
+  </dialog>
+  <script type="module" src="./hunt.mjs"></script>
+</body></html>

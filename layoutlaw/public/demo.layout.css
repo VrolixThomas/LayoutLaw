@@ -1,0 +1,47 @@
+.action-dock {
+  position: fixed;
+  right: 0.5rem;
+  bottom: 0px;
+  box-sizing: border-box;
+  height: 12rem;
+  width: 12rem
+}
+.verify {
+  position: absolute;
+  right: 1rem;
+  bottom: calc(4rem + 8px);
+  box-sizing: border-box;
+  height: 3rem;
+  width: 10rem
+}
+footer {
+  position: fixed;
+  left: 0px;
+  right: 0px;
+  bottom: 0px;
+  box-sizing: border-box;
+  height: 4rem
+}
+
+/* Phone: a compact footer was assumed when placing the action. */
+@media (max-width: 419px) {
+  .verify {
+    bottom: 2.5rem
+  }
+}
+
+/* Small tablet: the footer gets a second row. */
+@media (min-width: 640px) and (max-width: 767px) {
+  footer {
+    height: 6rem
+  }
+}
+
+.layout-repaired .verify {
+  bottom: calc(4rem + 8px)
+}
+@media (min-width: 640px) and (max-width: 767px) {
+  .layout-repaired .verify {
+    bottom: calc(6rem + 8px)
+  }
+}
