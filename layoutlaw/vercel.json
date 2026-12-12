@@ -1,0 +1,20 @@
+{
+  "framework": null,
+  "buildCommand": "npm run build:hosted",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {"source": "/checker", "destination": "/hunt.html"},
+    {"source": "/guide", "destination": "/guide.html"},
+    {"source": "/demo", "destination": "/demo.html"},
+    {"source": "/library", "destination": "/api/layoutlaw?op=library"},
+    {"source": "/auth/start", "destination": "/api/layoutlaw?op=start"},
+    {"source": "/auth/callback", "destination": "/api/layoutlaw?op=callback"}
+  ],
+  "headers": [
+    {"source": "/(.*)", "headers": [
+      {"key": "X-Content-Type-Options", "value": "nosniff"},
+      {"key": "Referrer-Policy", "value": "no-referrer"},
+      {"key": "Content-Security-Policy", "value": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'self'; base-uri 'none'; form-action 'self'"}
+    ]}
+  ]
+}

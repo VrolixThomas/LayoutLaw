@@ -6,7 +6,9 @@
     "start": "node server.mjs",
     "test": "node --test check.test.mjs coere.test.mjs regression.test.mjs supabase.test.mjs",
     "coere:check": "node scripts/coere-check.mjs",
-    "verify": "node verify-rules.mjs examples/store/layoutlaw.json"
+    "verify": "node verify-rules.mjs examples/store/layoutlaw.json",
+    "proofs": "npm run build && node scripts/hosted-proofs.mjs",
+    "build:hosted": "npm run build && node scripts/hosted-proofs.mjs --check && node scripts/build-hosted.mjs"
   },
   "dependencies": {
     "@coere/forge": "^0.1.1",

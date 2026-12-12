@@ -83,7 +83,7 @@ const server = createServer(async (req, res) => {
       }
       // A stale tab must not send a rule to another account's memory.
       if (['/translate','/memory/forget'].includes(url.pathname)) {
-        const session = hosted ? await sessionFor(req) : null;
+        const session = hosted ? await sessionFor(req,res) : null;
         const active = hosted ? session?.user.id ?? null : accountId(req);
         if (data?.account !== undefined && data.account !== active)
           return send(409,'text/plain','Account changed. Reload the checker.');

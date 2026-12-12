@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { compile } from './public/constraints.mjs';
@@ -11,10 +11,16 @@ const url = process.env.SUPABASE_URL ?? local.SUPABASE_URL;
 const key = process.env.SUPABASE_PUBLISHABLE_KEY ?? local.SUPABASE_PUBLISHABLE_KEY;
 export const hosted = Boolean(url && key);
 if (hosted && !key.startsWith('sb_publishable_')) throw Error('LayoutLaw requires a Supabase publishable key.');
-const sessions = new Map();
+const site = process.env.SITE_URL;
+const secret = process.env.SESSION_SECRET;
+if ((process.env.VERCEL || site) && (!/^https:\/\/[^/]+$/.test(site) || !/^[a-f0-9]{64}$/i.test(secret))) {
+  throw Error('Configure SITE_URL and SESSION_SECRET in production.');
+}
+// All production instances share this key. Local sessions expire on restart.
+const sessionKey = secret ? Buffer.from(secret,'hex') : randomBytes(32);
 const random = () => randomBytes(32).toString('base64url');
 const seconds = 30 * 24 * 3600;
-const cookie = (name, value, age) => name + '=' + value + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + age;
+const cookie = (name, value, age) => name + '=' + value + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + age + (site ? '; Secure' : '');
 const getCookie = (req, name) => req.headers.cookie?.split(/;\s*/).find(s=>s.startsWith(name+'='))?.slice(name.length+1);
 
 async function call(path, {token, body, method = body ? 'POST' : 'GET'} = {}) {
@@ -34,7 +40,7 @@ async function call(path, {token, body, method = body ? 'POST' : 'GET'} = {}) {
 export async function beginLogin(req, res, data) {
   const verifier = random();
   const challenge = createHash('sha256').update(verifier).digest('base64url');
-  const redirect = 'http://' + req.headers.host + '/auth/callback';
+  const redirect = (site || 'http://' + req.headers.host) + '/auth/callback';
   const params = new URLSearchParams({redirect_to:redirect});
   const proof = {code_challenge:challenge, code_challenge_method:'s256'};
   let result;
@@ -55,41 +61,51 @@ export async function finishLogin(req, res, code) {
   if (!verifier || !code) return false;
   const auth = await call('/auth/v1/token?grant_type=pkce', {body:{auth_code:code,code_verifier:verifier}});
   if (!auth.user?.id || !auth.access_token || !auth.refresh_token) return false;
-  const id = random();
-  const session = {expires:Date.now()+seconds*1000};
-  updateTokens(session,auth);
-  sessions.delete(getCookie(req,'ll_session'));
-  sessions.set(id,session);
-  res.setHeader('Set-Cookie',[cookie('ll_session',id,seconds),cookie('ll_verifier','',0)]);
+  writeSession(res,auth,Date.now()+seconds*1000);
   return true;
 }
 
-function updateTokens(session,auth) {
+// Large provider JWTs can exceed the browser's single-cookie limit.
+const parts = ['ll_session','ll_session_tail'];
+function writeSession(res,auth,expires) {
   const {id,email,user_metadata:meta} = auth.user;
-  session.user = {id, name:meta?.user_name || meta?.name || email || 'Developer'};
-  session.token = auth.access_token;
-  session.refresh = auth.refresh_token;
-  session.renew = Date.now() + (auth.expires_in - 60) * 1000;
+  const session = {
+    user:{id,name:String(meta?.user_name || meta?.name || email || 'Developer').slice(0,128)},
+    token:auth.access_token,refresh:auth.refresh_token,expires,
+    renew:Date.now() + (auth.expires_in - 60) * 1000,
+  };
+  const nonce = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm',sessionKey,nonce);
+  const sealed = Buffer.concat([nonce,cipher.update(JSON.stringify(session)),cipher.final(),cipher.getAuthTag()]).toString('base64url');
+  if (sealed.length > 7200) throw Error('Session too large.');
+  const age = Math.ceil((expires-Date.now())/1000);
+  res.setHeader('Set-Cookie',[...parts.map((name,i)=>{
+    const value = sealed.slice(i*3600,(i+1)*3600);
+    return cookie(name,value,value ? age : 0);
+  }),cookie('ll_verifier','',0)]);
+  return session;
 }
 
-// Only the server holds tokens. Restarting it signs users out. Saved rules
-// and per-account memory IDs survive in the hosted database.
-export async function sessionFor(req) {
-  for (const [k,v] of sessions) if (v.expires <= Date.now()) sessions.delete(k);
-  const id = getCookie(req,'ll_session');
-  const session = sessions.get(id);
-  if (!session) return;
-  if (session.renew <= Date.now()) {
-    session.renewing ??= call('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:session.refresh}})
-      .then(auth => updateTokens(session,auth)).finally(()=>{delete session.renewing;});
-    try { await session.renewing; }
-    catch (error) {
-      if (![400,401,403].includes(error.status)) throw error;
-      sessions.delete(id);
-      return;
-    }
+function readSession(req) {
+  try {
+    const sealed = Buffer.from(parts.map(name=>getCookie(req,name) || '').join(''),'base64url');
+    if (sealed.length < 29) return;
+    const cipher = createDecipheriv('aes-256-gcm',sessionKey,sealed.subarray(0,12));
+    cipher.setAuthTag(sealed.subarray(-16));
+    const session = JSON.parse(Buffer.concat([cipher.update(sealed.subarray(12,-16)),cipher.final()]).toString());
+    if (session.expires > Date.now()) return session;
+  } catch { /* Invalid, incomplete or expired across a key rotation. */ }
+}
+
+export async function sessionFor(req,res) {
+  const session = readSession(req);
+  if (!session || session.renew > Date.now()) return session;
+  try {
+    const auth = await call('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:session.refresh}});
+    if (auth.user.id === session.user.id) return writeSession(res,auth,session.expires);
+  } catch (error) {
+    if (![400,401,403].includes(error.status)) throw error;
   }
-  return session;
 }
 
 export async function cloudMemory(session) {
@@ -109,14 +125,12 @@ export async function cloudMemory(session) {
 export async function cloudLibrary(req,res,data) {
   const {action} = data;
   if (action === 'logout') {
-    const id = getCookie(req,'ll_session');
-    const session = sessions.get(id);
-    sessions.delete(id);
-    res.setHeader('Set-Cookie',cookie('ll_session','',0));
+    const session = readSession(req);
+    res.setHeader('Set-Cookie',[...parts,'ll_verifier'].map(name=>cookie(name,'',0)));
     if (session) await call('/auth/v1/logout?scope=local',{token:session.token,method:'POST'}).catch(()=>{});
     return {};
   }
-  const session = await sessionFor(req);
+  const session = await sessionFor(req,res);
   if (!session) {
     if (action !== 'list') throw Error('Sign in to save tests.');
     const settings = await call('/auth/v1/settings').catch(()=>null);

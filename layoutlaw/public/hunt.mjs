@@ -5,6 +5,13 @@ import { dependencies, selectorHints } from './resolve.mjs';
 import { model, disjoint, coverage, inBand, replayFor } from './model.mjs';
 
 const $ = id => document.getElementById(id);
+const online = document.documentElement.hasAttribute('data-hosted');
+let published;
+if (online) {
+  $('rule').placeholder = 'Select one of the ten demo rules above…';
+  $('rule').readOnly = true;
+  $('connection').textContent = 'Demo mode';
+}
 const preview = $('preview');
 let storage = 'layoutlaw.hunt.1';
 const saved = new Map();
@@ -35,6 +42,7 @@ function progress() {
   $('repaired').textContent = repairs.size + ' repaired';
   $('goal').textContent = saved.size === challenges.length
     ? (repairs.size === saved.size ? 'Hunt complete. Every hidden flaw has a checked repair.' : 'All ten found. Reopen a finding to check its repair.')
+    : online ? 'Choose a demo to test the page. Run LayoutLaw locally to write custom rules.'
     : 'Find ten flaws in one responsive page. Try a demo or write your own rule.';
   $('meter').replaceChildren();
   $('list').replaceChildren();
@@ -249,11 +257,19 @@ async function examine(plan, active) {
       rows.push(row);
     }
     const failures = rows.filter(row => !rule.evaluate(row.values));
-    $('status').textContent = 'Lean is checking the ' + (symbolic ? 'responsive model…' : 'measured values…');
+    let certificate;
+    if (online) {
+      const demo = challenges.find(c => JSON.stringify(c.tokens) === JSON.stringify(plan.tokens));
+      if (!demo) throw Error('Run this custom rule with the local LayoutLaw checker.');
+      published ??= (await (await fetch('./proofs.json',{signal:pending.signal})).json()).proofs;
+      certificate = published[demo.key][Number(active.has(demo.key))];
+      if (!certificate) throw Error('The proof is unavailable. Reload the checker.');
+    }
+    $('status').textContent = online ? 'Comparing measurements with the published proof…' : 'Lean is checking the ' + (symbolic ? 'responsive model…' : 'measured values…');
     let proof;
     if (includesPair) {
       const bindings = Object.fromEntries(Object.entries(elements).map(([key,node]) => [key,selectorHints(node)]));
-      proof = await post('check',{rule:'The footer must never cover the Verify button.',fixed:active.has('layout-repaired'),bindings});
+      proof = certificate ?? await post('check',{rule:'The footer must never cover the Verify button.',fixed:active.has('layout-repaired'),bindings});
       if (proof.status === 'inconclusive') throw new Error('Model proof inconclusive. Check the Lean installation and positioning CSS.');
       for (const row of rows) {
         const expected = model(row,proof.geometry);
@@ -269,7 +285,9 @@ async function examine(plan, active) {
       if (proof.witness && !failures.some(s => settingKey(s) === settingKey(proof.witness)) ||
           symbolic && !proof.witness && failures.length) throw new Error('Browser and model disagree.');
     }
-    if (!symbolic) {
+    if (online && !symbolic) {
+      proof = {range:certificate};
+    } else if (!symbolic) {
       const pair = proof;
       const observations = rows.map(({width,height,scale,values,peer}) => ({width,height,scale,values,peer}));
       proof = await post('observations',{tokens:plan.tokens,rows:observations,repairs:[...active]});
@@ -322,7 +340,7 @@ function renderReport(repairedFlaw) {
   const failed = failures.length > 0;
   $('result').hidden = false;
   $('result').classList.toggle('pass', !failed);
-  $('engine').textContent = plan.engine + ' · Lean 4';
+  $('engine').textContent = plan.engine + (online ? ' · Preverified with Lean 4' : ' · Lean 4');
   $('verdict').textContent = failed ? flaw?.title || 'Rule violated' : universal ? 'Proved for the CSS model' : 'Holds at all tested sizes';
   $('readback').textContent = plan.summary;
   const bands = proof.bands?.map(b => [
@@ -371,7 +389,8 @@ function renderReport(repairedFlaw) {
   if (proof.assumption) $('scope').textContent = $('coverage').textContent + ' ' + proof.assumption;
   if (report.model && universal) $('scope').textContent = $('coverage').textContent + ' The fixed dock determines the absolute button position. Chrome independently checks sampled screens.';
   if (universal) $('scope').textContent += ' Range ' + scope + ' Counts use the inclusive integer intervals proved by Lean.';
-  $('measurements').hidden = !report.proof.range;
+  if (online) $('scope').textContent += ' Lean verified this model before deployment. Your browser checks the rendered page now.';
+  $('measurements').hidden = online || !report.proof.range;
   $('measurements').href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(report.proof.source);
   $('pair').hidden = !proof.pair;
   if (proof.pair) $('pair').href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(proof.pair.source);
@@ -409,6 +428,7 @@ async function run(previous, key, fixing=false, test) {
     let plan = previous;
     const preset = chosenHint || challenges.find(c => c.rule === text);
     if (!plan && preset?.rule === text) plan = {summary:text,tokens:preset.tokens,engine:'Demo rule'};
+    if (!plan && online) throw Error('Choose a demo rule or use a hint.');
     if (!plan) {
       $('status').textContent = 'Codex is interpreting your rule…';
       plan = {...await post('translate',{rule:text,account:account || null}),engine:'Codex'};
@@ -445,7 +465,7 @@ async function run(previous, key, fixing=false, test) {
   } finally {
     working = false;
     $('check').textContent = 'Check rule ↗';
-    $('rule').readOnly = false;
+    $('rule').readOnly = online;
     $('demos').disabled = $('hint').disabled = $('restart').disabled = false;
   }
 }
@@ -497,7 +517,7 @@ function ready() {
 }
 preview.addEventListener('load',ready);
 if (preview.contentDocument?.readyState === 'complete') ready();
-fetch('./status').then(r => r.json()).then(data => {
+if (!online) fetch('./status').then(r => r.json()).then(data => {
   connected(data.codex);
   $('memory').hidden = !data.memory;
 }).catch(() => connected(false));

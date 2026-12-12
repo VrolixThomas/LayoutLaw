@@ -2,7 +2,10 @@ import { challenges } from './puzzle.mjs';
 
 const $ = id => document.getElementById(id);
 export async function connectLibrary({snapshot,rerun,busy}) {
-  let profile = {};
+  const online = document.documentElement.hasAttribute('data-hosted');
+  $('emailLogin').hidden = $('emailNote').hidden = online;
+  let profile = {hosted:online};
+  $('account').disabled = true;
   let queued;
   let running = false;
   const notice = text => { $('testStatus').textContent = text; };
@@ -38,6 +41,8 @@ export async function connectLibrary({snapshot,rerun,busy}) {
     $('access').hidden = Boolean(profile.hosted);
     $('cloud').hidden = !profile.hosted;
     $('github').hidden = !profile.github;
+    $('account').disabled = false;
+    if (online && !name && !profile.github) $('accessStatus').textContent = 'GitHub sign-in is unavailable. Reload to try again.';
     $('identity').textContent = name ? name + ' · ' + rules.length + ' saved' : 'Sign in to save your rules and rerun them after changes.';
     $('tests').replaceChildren();
     $('suite').hidden = !rules.length;
@@ -153,7 +158,13 @@ export async function connectLibrary({snapshot,rerun,busy}) {
   catch { $('account').disabled = true; notice('Test storage unavailable. Reload to reconnect.'); }
   const login = new URLSearchParams(location.search).get('login');
   if (login) history.replaceState(null,'','./checker');
-  if (login === 'failed') notice('Sign-in link expired or opened in another browser. Sign in again.');
+  if (login === 'start' || login === 'failed') {
+    if (profile.id || $('account').disabled) $('library').scrollIntoView({block:'center'});
+    else {
+      if (login === 'failed') $('accessStatus').textContent = 'Sign-in did not finish. Please try again in this browser.';
+      $('accounts').showModal();
+    }
+  }
   if (login === 'ok' && profile.id) {
     try {
       const pending = JSON.parse(localStorage.getItem(pendingKey) || 'null');

@@ -78,3 +78,51 @@ test('GitHub redirect targets the configured Supabase project and local callback
   assert.equal(url.searchParams.get('code_challenge_method'),'s256');
   assert.ok(url.searchParams.get('code_challenge'));
 });
+
+test('production sessions survive instance changes, reject tampering and rotate on refresh',async t=>{
+  const original = {SITE_URL:process.env.SITE_URL,SESSION_SECRET:process.env.SESSION_SECRET};
+  t.after(()=>{
+    for (const [k,v] of Object.entries(original)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  });
+  const site = 'https://layoutlaw.example';
+  process.env.SITE_URL = site;
+  process.env.SESSION_SECRET = 'ae'.repeat(32);
+  const a = await import('./supabase.mjs?instance-a');
+  const b = await import('./supabase.mjs?instance-b');
+  const {req,res} = browser();
+  const user = {id:randomUUID(),email:'user@example.invalid'};
+  const token = 'long-access-token'+'x'.repeat(3000);
+  let rotations = 0;
+  t.mock.method(globalThis,'fetch',async (path,options)=>{
+    if (path.endsWith('grant_type=pkce')) return Response.json({
+      user,access_token:token,refresh_token:'private-refresh',expires_in:30,
+    });
+    assert.ok(path.endsWith('grant_type=refresh_token'));
+    assert.equal(JSON.parse(options.body).refresh_token,'private-refresh');
+    rotations++;
+    return Response.json({user,access_token:'renewed',refresh_token:'rotated',expires_in:3600});
+  });
+  const send = res.setHeader;
+  res.setHeader = (key,values)=>{
+    for (const header of [values].flat()) {
+      assert.match(header,/; Secure$/);
+      assert.ok(header.length < 4096);
+    }
+    send(key,values);
+  };
+  const {location} = await a.beginLogin(req,res,{provider:'github'});
+  assert.equal(new URL(location).searchParams.get('redirect_to'),site+'/auth/callback');
+  assert.equal(await b.finishLogin(req,res,'code'),true);
+  const cookie = req.headers.cookie;
+  assert.match(cookie,/ll_session_tail=[A-Za-z0-9_-]+/);
+  assert.doesNotMatch(cookie,/long-access-token|private-refresh|example.invalid/);
+  req.headers.cookie = cookie.replace('ll_session=','ll_session=X');
+  assert.equal(await a.sessionFor(req,res),undefined);
+  req.headers.cookie = cookie;
+  assert.equal((await a.sessionFor(req,res)).token,'renewed');
+  assert.equal((await b.sessionFor(req,res)).user.id,user.id);
+  assert.equal(rotations,1);
+});

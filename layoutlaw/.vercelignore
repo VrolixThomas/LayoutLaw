@@ -1,0 +1,13 @@
+.env*
+.profiles/
+.qa/
+dist/
+node_modules/
+examples/
+*.test.mjs
+server.mjs
+accounts.mjs
+codex.mjs
+coere.mjs
+memory-profile.mjs
+scripts/coere-check.mjs

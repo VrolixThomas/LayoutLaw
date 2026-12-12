@@ -92,16 +92,16 @@
     </section>
   </main>
   <dialog id="accounts">
-    <form method="dialog" class="split"><h2>Sign in to LayoutLaw</h2><button>Close</button></form>
+    <form method="dialog" class="split"><h2>Sign in or sign up</h2><button>Close</button></form>
     <div id="cloud" hidden>
-      <p>Save your tests and reuse them on another device.</p>
+      <p>Your first sign-in creates a LayoutLaw account. Save tests and rerun them on any device.</p>
       <button id="github" type="button" class="primary" hidden>Continue with GitHub</button>
       <form id="emailLogin">
         <label for="email">Email address</label>
         <input id="email" type="email" required maxlength="254" autocomplete="email">
         <button>Send sign-in link</button>
       </form>
-      <p>Open the email link in this browser. You can also close this window and keep checking as a guest.</p>
+      <p id="emailNote">Open the email link in this browser. You can also close this window and keep checking as a guest.</p>
     </div>
     <div id="access">
       <p>Save tests on this server. Your account key lets you sign in again from another browser on this server.</p>

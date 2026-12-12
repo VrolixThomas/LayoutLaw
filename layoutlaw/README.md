@@ -10,7 +10,7 @@ The server checks for a local Codex CLI signed in with ChatGPT. Each new free-fo
 
 ## Keep a rule as a test
 
-After a check, choose **Save as test**. For a passing baseline, apply the preview fix first. With [Supabase configured](../supabase/README.md), sign in by email or choose GitHub when the provider is enabled. Open the email link in the browser that requested it, using the same host and port. The server verifies the callback with PKCE and keeps the session tokens in memory. Restarting it signs you out. Saved rules, last results, run counts and memory IDs stay in Postgres, isolated by the authenticated user ID. No service key is needed by the app.
+After a check, choose **Save as test**. For a passing baseline, apply the preview fix first. With [Supabase configured](../supabase/README.md), sign in by email or choose GitHub when the provider is enabled. Open the email link in the browser that requested it, using the same host and port. The server verifies the callback with PKCE and stores the tokens in encrypted HTTP-only cookies. Local sessions expire when the server restarts unless you configure a persistent session key. Saved rules, last results, run counts and memory IDs stay in Postgres, isolated by the authenticated user ID. No service key is needed by the app.
 
 Without Supabase settings, a local account uses a display name and a randomly generated sign-in key shown once. Keep the key private. Local accounts stay under the ignored profile directory. Enabling hosted accounts leaves local data in place and does not upload it.
 
@@ -128,3 +128,9 @@ Add this entry to the owned app’s development server proxy and open `/__layout
 ```
 
 Pre-event feasibility prototype, created 11 December 2026.
+
+## Deploy to Vercel
+
+Use the `layoutlaw` directory as the project root and the Other preset. Set production variables `SITE_URL` (the HTTPS origin without a trailing slash), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and a secret `SESSION_SECRET` (32 random bytes encoded as 64 hex digits). Keep this key stable across deployments. Rotating it signs out existing sessions. Add the exact `/auth/callback` URL to the [Supabase redirect allowlist](../supabase/README.md) and enable GitHub in Supabase Auth.
+
+From this directory, link the project with `vercel link --project layoutlaw`. Run `npm run proofs` with Lean installed after changing the models or demo inputs and commit the regenerated `proofs.json`. Check with `npm run build:hosted` and `npm test`, then deploy from here with `vercel deploy --prod`. The hosted build checks the proof input fingerprint. It publishes only the static demo and the account API. The browser independently compares measurements with the published intervals. Custom translation, Coere memory and live Lean execution require the local server.

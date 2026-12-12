@@ -3,3 +3,5 @@
 
 .env*
 /.profiles/
+.vercel
+/dist/

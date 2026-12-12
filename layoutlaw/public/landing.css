@@ -166,3 +166,5 @@ footer .wordmark{font-size:23px}
 .guide dd{margin:0}
 .guide dt{font-weight:700}
 @media(max-width:540px){.guide dl{grid-template-columns:1fr;gap:6px}.guide dd{margin-bottom:14px}}
+.mast .signin{color:var(--rust);white-space:nowrap}
+@media(max-width:420px){.mast nav{gap:4px;font-size:11px}}

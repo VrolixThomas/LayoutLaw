@@ -2,8 +2,9 @@
   "$schema": "https://supabase.com/schemas/config/v1.json",
   "project_id": "layoutlaw",
   "auth": {
-    "site_url": "http://127.0.0.1:4178",
+    "site_url": "https://layoutlaw.vercel.app",
     "additional_redirect_urls": [
+      "https://layoutlaw.vercel.app/auth/callback",
       "http://127.0.0.1:4178/auth/callback",
       "http://localhost:4178/auth/callback"
     ]

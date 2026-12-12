@@ -2,6 +2,8 @@
 
 Describe a responsive layout rule, see where the page breaks, and verify a repair with browser measurements and Lean 4.
 
+[Try the live demo](https://layoutlaw.vercel.app) or [sign in with GitHub](https://layoutlaw.vercel.app/checker?login=start). The first sign-in creates an account. The hosted checker measures the demo in your browser and compares it with Lean proofs generated before deployment. Free-form rules with Codex and Coere memory run locally.
+
 ## Run locally
 
 Use Node.js 22 and Lean 4.19.0. Set `LAYOUTLAW_LEAN` to the Lean executable if it is outside your PATH.

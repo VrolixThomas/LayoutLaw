@@ -1,0 +1,791 @@
+{
+  "fingerprint": "bed86595b8bc9345dc23f58ab26353c3feb5454d91a3c90800884540ff56d160",
+  "proofs": {
+    "layout-repaired": [
+      {
+        "status": "counterexample",
+        "rule": {
+          "kind": "disjoint"
+        },
+        "css": ".action-dock {\n  position: fixed;\n  right: 0.5rem;\n  bottom: 0px;\n  box-sizing: border-box;\n  height: 12rem;\n  width: 12rem\n}\n.verify {\n  position: absolute;\n  right: 1rem;\n  bottom: calc(4rem + 8px);\n  box-sizing: border-box;\n  height: 3rem;\n  width: 10rem\n}\nfooter {\n  position: fixed;\n  left: 0px;\n  right: 0px;\n  bottom: 0px;\n  box-sizing: border-box;\n  height: 4rem\n}\n\n/* Phone: a compact footer was assumed when placing the action. */\n@media (max-width: 419px) {\n  .verify {\n    bottom: 2.5rem\n  }\n}\n\n/* Small tablet: the footer gets a second row. */\n@media (min-width: 640px) and (max-width: 767px) {\n  footer {\n    height: 6rem\n  }\n}\n\n.layout-repaired .verify {\n  bottom: calc(4rem + 8px)\n}\n@media (min-width: 640px) and (max-width: 767px) {\n  .layout-repaired .verify {\n    bottom: calc(6rem + 8px)\n  }\n}\n",
+        "geometry": [
+          {
+            "min": 320,
+            "max": 419,
+            "boxes": {
+              "parent": {
+                "position": "fixed",
+                "right": {
+                  "px": 0,
+                  "root": 8
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 192
+                },
+                "width": {
+                  "px": 0,
+                  "root": 192
+                }
+              },
+              "buy": {
+                "position": "absolute",
+                "right": {
+                  "px": 0,
+                  "root": 16
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 40
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 48
+                },
+                "width": {
+                  "px": 0,
+                  "root": 160
+                }
+              },
+              "banner": {
+                "position": "fixed",
+                "left": {
+                  "px": 0,
+                  "root": 0
+                },
+                "right": {
+                  "px": 0,
+                  "root": 0
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 64
+                }
+              }
+            }
+          },
+          {
+            "min": 420,
+            "max": 639,
+            "boxes": {
+              "parent": {
+                "position": "fixed",
+                "right": {
+                  "px": 0,
+                  "root": 8
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 192
+                },
+                "width": {
+                  "px": 0,
+                  "root": 192
+                }
+              },
+              "buy": {
+                "position": "absolute",
+                "right": {
+                  "px": 0,
+                  "root": 16
+                },
+                "bottom": {
+                  "px": 8,
+                  "root": 64
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 48
+                },
+                "width": {
+                  "px": 0,
+                  "root": 160
+                }
+              },
+              "banner": {
+                "position": "fixed",
+                "left": {
+                  "px": 0,
+                  "root": 0
+                },
+                "right": {
+                  "px": 0,
+                  "root": 0
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 64
+                }
+              }
+            }
+          },
+          {
+            "min": 640,
+            "max": 767,
+            "boxes": {
+              "parent": {
+                "position": "fixed",
+                "right": {
+                  "px": 0,
+                  "root": 8
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 192
+                },
+                "width": {
+                  "px": 0,
+                  "root": 192
+                }
+              },
+              "buy": {
+                "position": "absolute",
+                "right": {
+                  "px": 0,
+                  "root": 16
+                },
+                "bottom": {
+                  "px": 8,
+                  "root": 64
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 48
+                },
+                "width": {
+                  "px": 0,
+                  "root": 160
+                }
+              },
+              "banner": {
+                "position": "fixed",
+                "left": {
+                  "px": 0,
+                  "root": 0
+                },
+                "right": {
+                  "px": 0,
+                  "root": 0
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 96
+                }
+              }
+            }
+          },
+          {
+            "min": 768,
+            "max": 3840,
+            "boxes": {
+              "parent": {
+                "position": "fixed",
+                "right": {
+                  "px": 0,
+                  "root": 8
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 192
+                },
+                "width": {
+                  "px": 0,
+                  "root": 192
+                }
+              },
+              "buy": {
+                "position": "absolute",
+                "right": {
+                  "px": 0,
+                  "root": 16
+                },
+                "bottom": {
+                  "px": 8,
+                  "root": 64
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 48
+                },
+                "width": {
+                  "px": 0,
+                  "root": 160
+                }
+              },
+              "banner": {
+                "position": "fixed",
+                "left": {
+                  "px": 0,
+                  "root": 0
+                },
+                "right": {
+                  "px": 0,
+                  "root": 0
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 64
+                }
+              }
+            }
+          }
+        ],
+        "theorem": "theorem result : Allowed ⟨390, 844, 100⟩ ∧ ¬ Rule ⟨390, 844, 100⟩ := by\n  simp [Allowed, Rule, Disjoint, action, banner, actionPart0, bannerPart0, parentPart0, actionPart1, bannerPart1, parentPart1, actionPart2, bannerPart2, parentPart2, actionPart3, bannerPart3, parentPart3] <;> omega\n",
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\ndef parentPart0 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨100 * s.W - (8 * s.Z) - (192 * s.Z), bottom - (192 * s.Z), 100 * s.W - (8 * s.Z), bottom⟩\ndef parentPart1 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨100 * s.W - (8 * s.Z) - (192 * s.Z), bottom - (192 * s.Z), 100 * s.W - (8 * s.Z), bottom⟩\ndef parentPart2 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨100 * s.W - (8 * s.Z) - (192 * s.Z), bottom - (192 * s.Z), 100 * s.W - (8 * s.Z), bottom⟩\ndef parentPart3 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨100 * s.W - (8 * s.Z) - (192 * s.Z), bottom - (192 * s.Z), 100 * s.W - (8 * s.Z), bottom⟩\ndef actionPart0 (s : Screen) : Box :=\n  let bottom := (parentPart0 s).bottom - (40 * s.Z)\n  ⟨(parentPart0 s).right - (16 * s.Z) - (160 * s.Z), bottom - (48 * s.Z), (parentPart0 s).right - (16 * s.Z), bottom⟩\ndef actionPart1 (s : Screen) : Box :=\n  let bottom := (parentPart1 s).bottom - (800 + 64 * s.Z)\n  ⟨(parentPart1 s).right - (16 * s.Z) - (160 * s.Z), bottom - (48 * s.Z), (parentPart1 s).right - (16 * s.Z), bottom⟩\ndef actionPart2 (s : Screen) : Box :=\n  let bottom := (parentPart2 s).bottom - (800 + 64 * s.Z)\n  ⟨(parentPart2 s).right - (16 * s.Z) - (160 * s.Z), bottom - (48 * s.Z), (parentPart2 s).right - (16 * s.Z), bottom⟩\ndef actionPart3 (s : Screen) : Box :=\n  let bottom := (parentPart3 s).bottom - (800 + 64 * s.Z)\n  ⟨(parentPart3 s).right - (16 * s.Z) - (160 * s.Z), bottom - (48 * s.Z), (parentPart3 s).right - (16 * s.Z), bottom⟩\ndef action (s : Screen) : Box :=\n  if s.W ≤ 419 then actionPart0 s else if s.W ≤ 639 then actionPart1 s else if s.W ≤ 767 then actionPart2 s else actionPart3 s\n\ndef bannerPart0 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨0, bottom - (64 * s.Z), 100 * s.W - (0), bottom⟩\ndef bannerPart1 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨0, bottom - (64 * s.Z), 100 * s.W - (0), bottom⟩\ndef bannerPart2 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨0, bottom - (96 * s.Z), 100 * s.W - (0), bottom⟩\ndef bannerPart3 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨0, bottom - (64 * s.Z), 100 * s.W - (0), bottom⟩\ndef banner (s : Screen) : Box :=\n  if s.W ≤ 419 then bannerPart0 s else if s.W ≤ 639 then bannerPart1 s else if s.W ≤ 767 then bannerPart2 s else bannerPart3 s\n\ndef Rule (s : Screen) : Prop := Disjoint (action s) (banner s)\n\ntheorem result : Allowed ⟨390, 844, 100⟩ ∧ ¬ Rule ⟨390, 844, 100⟩ := by\n  simp [Allowed, Rule, Disjoint, action, banner, actionPart0, bannerPart0, parentPart0, actionPart1, bannerPart1, parentPart1, actionPart2, bannerPart2, parentPart2, actionPart3, bannerPart3, parentPart3] <;> omega\n#print axioms result\ntheorem failureBands (s : Screen) (hs : Allowed s) :\n    (¬ Rule s) ↔ ((320 ≤ s.W ∧ s.W ≤ 419) ∨ (640 ≤ s.W ∧ s.W ≤ 767)) := by\n  unfold Allowed at hs\n  by_cases hw0 : s.W ≤ 419\n  · simp [Rule, Disjoint, action, banner, actionPart0, bannerPart0, parentPart0, actionPart1, bannerPart1, parentPart1, actionPart2, bannerPart2, parentPart2, actionPart3, bannerPart3, parentPart3, *] <;> omega\n  · by_cases hw1 : s.W ≤ 639\n    · simp [Rule, Disjoint, action, banner, actionPart0, bannerPart0, parentPart0, actionPart1, bannerPart1, parentPart1, actionPart2, bannerPart2, parentPart2, actionPart3, bannerPart3, parentPart3, *] <;> omega\n    · by_cases hw2 : s.W ≤ 767\n      · simp [Rule, Disjoint, action, banner, actionPart0, bannerPart0, parentPart0, actionPart1, bannerPart1, parentPart1, actionPart2, bannerPart2, parentPart2, actionPart3, bannerPart3, parentPart3, *] <;> omega\n      · simp [Rule, Disjoint, action, banner, actionPart0, bannerPart0, parentPart0, actionPart1, bannerPart1, parentPart1, actionPart2, bannerPart2, parentPart2, actionPart3, bannerPart3, parentPart3, *] <;> omega\n#print axioms failureBands\nend LayoutLaw\n",
+        "bands": [
+          {
+            "min": 320,
+            "max": 419
+          },
+          {
+            "min": 640,
+            "max": 767
+          }
+        ],
+        "detail": "'LayoutLaw.result' depends on axioms: [propext]\n'LayoutLaw.failureBands' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "witness": {
+          "width": 390,
+          "height": 844,
+          "scale": 100
+        }
+      },
+      {
+        "status": "proved",
+        "rule": {
+          "kind": "disjoint"
+        },
+        "css": ".action-dock {\n  position: fixed;\n  right: 0.5rem;\n  bottom: 0px;\n  box-sizing: border-box;\n  height: 12rem;\n  width: 12rem\n}\n.verify {\n  position: absolute;\n  right: 1rem;\n  bottom: calc(4rem + 8px);\n  box-sizing: border-box;\n  height: 3rem;\n  width: 10rem\n}\nfooter {\n  position: fixed;\n  left: 0px;\n  right: 0px;\n  bottom: 0px;\n  box-sizing: border-box;\n  height: 4rem\n}\n\n/* Phone: a compact footer was assumed when placing the action. */\n@media (max-width: 419px) {\n  .verify {\n    bottom: 2.5rem\n  }\n}\n\n/* Small tablet: the footer gets a second row. */\n@media (min-width: 640px) and (max-width: 767px) {\n  footer {\n    height: 6rem\n  }\n}\n\n.layout-repaired .verify {\n  bottom: calc(4rem + 8px)\n}\n@media (min-width: 640px) and (max-width: 767px) {\n  .layout-repaired .verify {\n    bottom: calc(6rem + 8px)\n  }\n}\n",
+        "geometry": [
+          {
+            "min": 320,
+            "max": 419,
+            "boxes": {
+              "parent": {
+                "position": "fixed",
+                "right": {
+                  "px": 0,
+                  "root": 8
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 192
+                },
+                "width": {
+                  "px": 0,
+                  "root": 192
+                }
+              },
+              "buy": {
+                "position": "absolute",
+                "right": {
+                  "px": 0,
+                  "root": 16
+                },
+                "bottom": {
+                  "px": 8,
+                  "root": 64
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 48
+                },
+                "width": {
+                  "px": 0,
+                  "root": 160
+                }
+              },
+              "banner": {
+                "position": "fixed",
+                "left": {
+                  "px": 0,
+                  "root": 0
+                },
+                "right": {
+                  "px": 0,
+                  "root": 0
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 64
+                }
+              }
+            }
+          },
+          {
+            "min": 420,
+            "max": 639,
+            "boxes": {
+              "parent": {
+                "position": "fixed",
+                "right": {
+                  "px": 0,
+                  "root": 8
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 192
+                },
+                "width": {
+                  "px": 0,
+                  "root": 192
+                }
+              },
+              "buy": {
+                "position": "absolute",
+                "right": {
+                  "px": 0,
+                  "root": 16
+                },
+                "bottom": {
+                  "px": 8,
+                  "root": 64
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 48
+                },
+                "width": {
+                  "px": 0,
+                  "root": 160
+                }
+              },
+              "banner": {
+                "position": "fixed",
+                "left": {
+                  "px": 0,
+                  "root": 0
+                },
+                "right": {
+                  "px": 0,
+                  "root": 0
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 64
+                }
+              }
+            }
+          },
+          {
+            "min": 640,
+            "max": 767,
+            "boxes": {
+              "parent": {
+                "position": "fixed",
+                "right": {
+                  "px": 0,
+                  "root": 8
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 192
+                },
+                "width": {
+                  "px": 0,
+                  "root": 192
+                }
+              },
+              "buy": {
+                "position": "absolute",
+                "right": {
+                  "px": 0,
+                  "root": 16
+                },
+                "bottom": {
+                  "px": 8,
+                  "root": 96
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 48
+                },
+                "width": {
+                  "px": 0,
+                  "root": 160
+                }
+              },
+              "banner": {
+                "position": "fixed",
+                "left": {
+                  "px": 0,
+                  "root": 0
+                },
+                "right": {
+                  "px": 0,
+                  "root": 0
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 96
+                }
+              }
+            }
+          },
+          {
+            "min": 768,
+            "max": 3840,
+            "boxes": {
+              "parent": {
+                "position": "fixed",
+                "right": {
+                  "px": 0,
+                  "root": 8
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 192
+                },
+                "width": {
+                  "px": 0,
+                  "root": 192
+                }
+              },
+              "buy": {
+                "position": "absolute",
+                "right": {
+                  "px": 0,
+                  "root": 16
+                },
+                "bottom": {
+                  "px": 8,
+                  "root": 64
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 48
+                },
+                "width": {
+                  "px": 0,
+                  "root": 160
+                }
+              },
+              "banner": {
+                "position": "fixed",
+                "left": {
+                  "px": 0,
+                  "root": 0
+                },
+                "right": {
+                  "px": 0,
+                  "root": 0
+                },
+                "bottom": {
+                  "px": 0,
+                  "root": 0
+                },
+                "box-sizing": "border-box",
+                "height": {
+                  "px": 0,
+                  "root": 64
+                }
+              }
+            }
+          }
+        ],
+        "theorem": "theorem result (s : Screen) (_hs : Allowed s) : Rule s := by\n  unfold Allowed at _hs\n  by_cases hw0 : s.W ≤ 419\n  · simp [Rule, Disjoint, action, banner, actionPart0, bannerPart0, parentPart0, actionPart1, bannerPart1, parentPart1, actionPart2, bannerPart2, parentPart2, actionPart3, bannerPart3, parentPart3, *] <;> omega\n  · by_cases hw1 : s.W ≤ 639\n    · simp [Rule, Disjoint, action, banner, actionPart0, bannerPart0, parentPart0, actionPart1, bannerPart1, parentPart1, actionPart2, bannerPart2, parentPart2, actionPart3, bannerPart3, parentPart3, *] <;> omega\n    · by_cases hw2 : s.W ≤ 767\n      · simp [Rule, Disjoint, action, banner, actionPart0, bannerPart0, parentPart0, actionPart1, bannerPart1, parentPart1, actionPart2, bannerPart2, parentPart2, actionPart3, bannerPart3, parentPart3, *] <;> omega\n      · simp [Rule, Disjoint, action, banner, actionPart0, bannerPart0, parentPart0, actionPart1, bannerPart1, parentPart1, actionPart2, bannerPart2, parentPart2, actionPart3, bannerPart3, parentPart3, *] <;> omega\n",
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\ndef parentPart0 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨100 * s.W - (8 * s.Z) - (192 * s.Z), bottom - (192 * s.Z), 100 * s.W - (8 * s.Z), bottom⟩\ndef parentPart1 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨100 * s.W - (8 * s.Z) - (192 * s.Z), bottom - (192 * s.Z), 100 * s.W - (8 * s.Z), bottom⟩\ndef parentPart2 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨100 * s.W - (8 * s.Z) - (192 * s.Z), bottom - (192 * s.Z), 100 * s.W - (8 * s.Z), bottom⟩\ndef parentPart3 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨100 * s.W - (8 * s.Z) - (192 * s.Z), bottom - (192 * s.Z), 100 * s.W - (8 * s.Z), bottom⟩\ndef actionPart0 (s : Screen) : Box :=\n  let bottom := (parentPart0 s).bottom - (800 + 64 * s.Z)\n  ⟨(parentPart0 s).right - (16 * s.Z) - (160 * s.Z), bottom - (48 * s.Z), (parentPart0 s).right - (16 * s.Z), bottom⟩\ndef actionPart1 (s : Screen) : Box :=\n  let bottom := (parentPart1 s).bottom - (800 + 64 * s.Z)\n  ⟨(parentPart1 s).right - (16 * s.Z) - (160 * s.Z), bottom - (48 * s.Z), (parentPart1 s).right - (16 * s.Z), bottom⟩\ndef actionPart2 (s : Screen) : Box :=\n  let bottom := (parentPart2 s).bottom - (800 + 96 * s.Z)\n  ⟨(parentPart2 s).right - (16 * s.Z) - (160 * s.Z), bottom - (48 * s.Z), (parentPart2 s).right - (16 * s.Z), bottom⟩\ndef actionPart3 (s : Screen) : Box :=\n  let bottom := (parentPart3 s).bottom - (800 + 64 * s.Z)\n  ⟨(parentPart3 s).right - (16 * s.Z) - (160 * s.Z), bottom - (48 * s.Z), (parentPart3 s).right - (16 * s.Z), bottom⟩\ndef action (s : Screen) : Box :=\n  if s.W ≤ 419 then actionPart0 s else if s.W ≤ 639 then actionPart1 s else if s.W ≤ 767 then actionPart2 s else actionPart3 s\n\ndef bannerPart0 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨0, bottom - (64 * s.Z), 100 * s.W - (0), bottom⟩\ndef bannerPart1 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨0, bottom - (64 * s.Z), 100 * s.W - (0), bottom⟩\ndef bannerPart2 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨0, bottom - (96 * s.Z), 100 * s.W - (0), bottom⟩\ndef bannerPart3 (s : Screen) : Box :=\n  let bottom := 100 * s.H - (0)\n  ⟨0, bottom - (64 * s.Z), 100 * s.W - (0), bottom⟩\ndef banner (s : Screen) : Box :=\n  if s.W ≤ 419 then bannerPart0 s else if s.W ≤ 639 then bannerPart1 s else if s.W ≤ 767 then bannerPart2 s else bannerPart3 s\n\ndef Rule (s : Screen) : Prop := Disjoint (action s) (banner s)\n\ntheorem result (s : Screen) (_hs : Allowed s) : Rule s := by\n  unfold Allowed at _hs\n  by_cases hw0 : s.W ≤ 419\n  · simp [Rule, Disjoint, action, banner, actionPart0, bannerPart0, parentPart0, actionPart1, bannerPart1, parentPart1, actionPart2, bannerPart2, parentPart2, actionPart3, bannerPart3, parentPart3, *] <;> omega\n  · by_cases hw1 : s.W ≤ 639\n    · simp [Rule, Disjoint, action, banner, actionPart0, bannerPart0, parentPart0, actionPart1, bannerPart1, parentPart1, actionPart2, bannerPart2, parentPart2, actionPart3, bannerPart3, parentPart3, *] <;> omega\n    · by_cases hw2 : s.W ≤ 767\n      · simp [Rule, Disjoint, action, banner, actionPart0, bannerPart0, parentPart0, actionPart1, bannerPart1, parentPart1, actionPart2, bannerPart2, parentPart2, actionPart3, bannerPart3, parentPart3, *] <;> omega\n      · simp [Rule, Disjoint, action, banner, actionPart0, bannerPart0, parentPart0, actionPart1, bannerPart1, parentPart1, actionPart2, bannerPart2, parentPart2, actionPart3, bannerPart3, parentPart3, *] <;> omega\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext, Quot.sound]",
+        "witness": null
+      }
+    ],
+    "repair-figure": [
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The natural diagram track lies inside the viewport. A minimum width can extend its right edge.\ndef affected (s : Screen) : Prop := 431 ≤ s.W ∧ s.W ≤ 515 ∧ 480 ≤ s.H ∧ s.H ≤ 2160\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) (left naturalRight : Int) : Prop :=\n  0 ≤ left ∧ (if affected s then max naturalRight (left + 54000) else naturalRight) ≤ 100 * s.W\n\ntheorem result (s : Screen) (left naturalRight : Int) (_hs : Allowed s) (_track : 0 ≤ left ∧ left ≤ naturalRight ∧ naturalRight ≤ 100 * s.W) :\n    (¬ Rule s left naturalRight) ↔ (431 ≤ s.W ∧ s.W ≤ 515 ∧ 480 ≤ s.H ∧ s.H ≤ 2160) := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "assumption": "The natural diagram track lies inside the viewport. A minimum width can extend its right edge.",
+        "css": "nav a{display:flex;align-items:center;height:44px;min-height:44px}\n@media(min-width:431px) and (max-width:515px){\n  html:not(.repair-figure) .specimen{min-width:540px}\n}",
+        "bands": [
+          {
+            "min": 431,
+            "max": 515,
+            "low": 480,
+            "high": 2160,
+            "minScale": 100
+          }
+        ]
+      },
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The natural diagram track lies inside the viewport. A minimum width can extend its right edge.\ndef affected (_s : Screen) : Prop := False\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) (left naturalRight : Int) : Prop :=\n  0 ≤ left ∧ (if affected s then max naturalRight (left + 54000) else naturalRight) ≤ 100 * s.W\n\ntheorem result (s : Screen) (left naturalRight : Int) (_hs : Allowed s) (_track : 0 ≤ left ∧ left ≤ naturalRight ∧ naturalRight ≤ 100 * s.W) :\n    Rule s left naturalRight := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "assumption": "The natural diagram track lies inside the viewport. A minimum width can extend its right edge.",
+        "css": "nav a{display:flex;align-items:center;height:44px;min-height:44px}\n@media(min-width:431px) and (max-width:515px){\n  html:not(.repair-figure) .specimen{min-width:540px}\n}",
+        "bands": []
+      }
+    ],
+    "repair-target": [
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The rendered navigation hit area uses the declared height with border-box sizing.\ndef affected (s : Screen) : Prop := 850 ≤ s.W ∧ s.W ≤ 960 ∧ 480 ≤ s.H ∧ s.H ≤ 2160\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) : Prop :=\n  (if affected s then 20 else 44 : Int) ≥ 44\n\ntheorem result (s : Screen) (_hs : Allowed s) :\n    (¬ Rule s) ↔ (850 ≤ s.W ∧ s.W ≤ 960 ∧ 480 ≤ s.H ∧ s.H ≤ 2160) := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "assumption": "The rendered navigation hit area uses the declared height with border-box sizing.",
+        "css": "nav a{display:flex;align-items:center;height:44px;min-height:44px}\n@media(min-width:850px) and (max-width:960px){\n  html:not(.repair-target) nav a:last-child{min-height:20px;align-self:center;height:20px}\n}",
+        "bands": [
+          {
+            "min": 850,
+            "max": 960,
+            "low": 480,
+            "high": 2160,
+            "minScale": 100
+          }
+        ]
+      },
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The rendered navigation hit area uses the declared height with border-box sizing.\ndef affected (_s : Screen) : Prop := False\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) : Prop :=\n  (if affected s then 20 else 44 : Int) ≥ 44\n\ntheorem result (s : Screen) (_hs : Allowed s) :\n    Rule s := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext]",
+        "assumption": "The rendered navigation hit area uses the declared height with border-box sizing.",
+        "css": "nav a{display:flex;align-items:center;height:44px;min-height:44px}\n@media(min-width:850px) and (max-width:960px){\n  html:not(.repair-target) nav a:last-child{min-height:20px;align-self:center;height:20px}\n}",
+        "bands": []
+      }
+    ],
+    "repair-copy": [
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- Text wraps horizontally. In the affected laptop band the paragraph needs at least two lines (49 px in total). Outside the band it grows freely.\ndef affected (s : Screen) : Prop := 1024 ≤ s.W ∧ s.W ≤ 1130 ∧ 480 ≤ s.H ∧ s.H ≤ 2160\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) (naturalHeight : Int) : Prop :=\n  naturalHeight ≤ (if affected s then min naturalHeight 36 else naturalHeight)\n\ntheorem result (s : Screen) (naturalHeight : Int) (_hs : Allowed s) (_wrap : affected s → naturalHeight ≥ 49) :\n    (¬ Rule s naturalHeight) ↔ (1024 ≤ s.W ∧ s.W ≤ 1130 ∧ 480 ≤ s.H ∧ s.H ≤ 2160) := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "assumption": "Text wraps horizontally. In the affected laptop band the paragraph needs at least two lines (49 px in total). Outside the band it grows freely.",
+        "css": "nav a{display:flex;align-items:center;height:44px;min-height:44px}\n@media(min-width:1024px) and (max-width:1130px){\n  html:not(.repair-copy) .lead{max-height:36px;overflow:hidden}\n}",
+        "bands": [
+          {
+            "min": 1024,
+            "max": 1130,
+            "low": 480,
+            "high": 2160,
+            "minScale": 100
+          }
+        ]
+      },
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- Text wraps horizontally. In the affected laptop band the paragraph needs at least two lines (49 px in total). Outside the band it grows freely.\ndef affected (_s : Screen) : Prop := False\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) (naturalHeight : Int) : Prop :=\n  naturalHeight ≤ (if affected s then min naturalHeight 36 else naturalHeight)\n\ntheorem result (s : Screen) (naturalHeight : Int) (_hs : Allowed s) (_wrap : affected s → naturalHeight ≥ 49) :\n    Rule s naturalHeight := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext]",
+        "assumption": "Text wraps horizontally. In the affected laptop band the paragraph needs at least two lines (49 px in total). Outside the band it grows freely.",
+        "css": "nav a{display:flex;align-items:center;height:44px;min-height:44px}\n@media(min-width:1024px) and (max-width:1130px){\n  html:not(.repair-copy) .lead{max-height:36px;overflow:hidden}\n}",
+        "bands": []
+      }
+    ],
+    "repair-link": [
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The link and its ancestors are otherwise rendered. Visibility here means present in layout.\ndef affected (s : Screen) : Prop := 320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 600\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) : Prop :=\n  ¬ affected s\n\ntheorem result (s : Screen) (_hs : Allowed s) :\n    (¬ Rule s) ↔ (320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 600) := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "assumption": "The link and its ancestors are otherwise rendered. Visibility here means present in layout.",
+        "css": "nav a{display:flex;align-items:center;height:44px;min-height:44px}\n@media(max-height:600px){\n  html:not(.repair-link) .read{display:none}\n}",
+        "bands": [
+          {
+            "min": 320,
+            "max": 3840,
+            "low": 480,
+            "high": 600,
+            "minScale": 100
+          }
+        ]
+      },
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The link and its ancestors are otherwise rendered. Visibility here means present in layout.\ndef affected (_s : Screen) : Prop := False\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) : Prop :=\n  ¬ affected s\n\ntheorem result (s : Screen) (_hs : Allowed s) :\n    Rule s := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext]",
+        "assumption": "The link and its ancestors are otherwise rendered. Visibility here means present in layout.",
+        "css": "nav a{display:flex;align-items:center;height:44px;min-height:44px}\n@media(max-height:600px){\n  html:not(.repair-link) .read{display:none}\n}",
+        "bands": []
+      }
+    ],
+    "repair-nav": [
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The links share a flex row with the declared gap in this band. Elsewhere their natural order holds, including a hidden first link at the origin.\ndef affected (s : Screen) : Prop := 768 ≤ s.W ∧ s.W ≤ 849 ∧ 480 ≤ s.H ∧ s.H ≤ 2160\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) (edge gap : Int) : Prop :=\n  let how_right : Int := edge + (if affected s then 2688 else 0)\n  let checker_left : Int := edge + gap\n  (how_right ≤ checker_left)\n\ntheorem result (s : Screen) (edge gap : Int) (_hs : Allowed s) (_order : 0 ≤ gap) (_flex : affected s → gap = 1536) :\n    (¬ Rule s edge gap) ↔ (768 ≤ s.W ∧ s.W ≤ 849 ∧ 480 ≤ s.H ∧ s.H ≤ 2160) := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "assumption": "The links share a flex row with the declared gap in this band. Elsewhere their natural order holds, including a hidden first link at the origin.",
+        "css": "nav{display:flex;gap:24px;font-size:13px;font-weight:600}\n@media(min-width:768px) and (max-width:849px){\n  html:not(.repair-nav) nav a:first-child{left:42px}\n}",
+        "bands": [
+          {
+            "min": 768,
+            "max": 849,
+            "low": 480,
+            "high": 2160,
+            "minScale": 100
+          }
+        ]
+      },
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The links share a flex row with the declared gap in this band. Elsewhere their natural order holds, including a hidden first link at the origin.\ndef affected (_s : Screen) : Prop := False\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) (edge gap : Int) : Prop :=\n  let how_right : Int := edge + (if affected s then 2688 else 0)\n  let checker_left : Int := edge + gap\n  (how_right ≤ checker_left)\n\ntheorem result (s : Screen) (edge gap : Int) (_hs : Allowed s) (_order : 0 ≤ gap) (_flex : affected s → gap = 1536) :\n    Rule s edge gap := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext, Quot.sound]",
+        "assumption": "The links share a flex row with the declared gap in this band. Elsewhere their natural order holds, including a hidden first link at the origin.",
+        "css": "nav{display:flex;gap:24px;font-size:13px;font-weight:600}\n@media(min-width:768px) and (max-width:849px){\n  html:not(.repair-nav) nav a:first-child{left:42px}\n}",
+        "bands": []
+      }
+    ],
+    "repair-padding": [
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The formula strip uses the declared left padding in CSS pixels.\ndef affected (s : Screen) : Prop := 516 ≤ s.W ∧ s.W ≤ 639 ∧ 480 ≤ s.H ∧ s.H ≤ 2160\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) : Prop :=\n  let formula_paddingLeft : Int := if affected s then 256 else 1280\n  (formula_paddingLeft ≥ 1024)\n\ntheorem result (s : Screen) (_hs : Allowed s) :\n    (¬ Rule s) ↔ (516 ≤ s.W ∧ s.W ≤ 639 ∧ 480 ≤ s.H ∧ s.H ≤ 2160) := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "assumption": "The formula strip uses the declared left padding in CSS pixels.",
+        "css": ".formula{padding-left:20px}\n@media(min-width:516px) and (max-width:639px){\n  html:not(.repair-padding) .formula{padding-left:4px}\n}",
+        "bands": [
+          {
+            "min": 516,
+            "max": 639,
+            "low": 480,
+            "high": 2160,
+            "minScale": 100
+          }
+        ]
+      },
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The formula strip uses the declared left padding in CSS pixels.\ndef affected (_s : Screen) : Prop := False\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) : Prop :=\n  let formula_paddingLeft : Int := if affected s then 256 else 1280\n  (formula_paddingLeft ≥ 1024)\n\ntheorem result (s : Screen) (_hs : Allowed s) :\n    Rule s := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext]",
+        "assumption": "The formula strip uses the declared left padding in CSS pixels.",
+        "css": ".formula{padding-left:20px}\n@media(min-width:516px) and (max-width:639px){\n  html:not(.repair-padding) .formula{padding-left:4px}\n}",
+        "bands": []
+      }
+    ],
+    "repair-mark": [
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The grid centers the logo before the relative offset. Rotation about its center preserves the horizontal midpoint.\ndef affected (s : Screen) : Prop := 1131 ≤ s.W ∧ s.W ≤ 1279 ∧ 480 ≤ s.H ∧ s.H ≤ 2160\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) (x frameRadius markRadius : Int) : Prop :=\n  let mark_left : Int := x - markRadius + (if affected s then 768 else 0)\n  let mark_right : Int := x + markRadius + (if affected s then 768 else 0)\n  let markFrame_left : Int := x - frameRadius\n  let markFrame_right : Int := x + frameRadius\n  ((mark_left + mark_right) = (markFrame_left + markFrame_right))\n\ntheorem result (s : Screen) (x frameRadius markRadius : Int) (_hs : Allowed s) :\n    (¬ Rule s x frameRadius markRadius) ↔ (1131 ≤ s.W ∧ s.W ≤ 1279 ∧ 480 ≤ s.H ∧ s.H ≤ 2160) := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "assumption": "The grid centers the logo before the relative offset. Rotation about its center preserves the horizontal midpoint.",
+        "css": "nav a{display:flex;align-items:center;height:44px;min-height:44px}\n@media(min-width:1131px) and (max-width:1279px){\n  html:not(.repair-mark) .brand i{left:12px}\n}",
+        "bands": [
+          {
+            "min": 1131,
+            "max": 1279,
+            "low": 480,
+            "high": 2160,
+            "minScale": 100
+          }
+        ]
+      },
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The grid centers the logo before the relative offset. Rotation about its center preserves the horizontal midpoint.\ndef affected (_s : Screen) : Prop := False\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) (x frameRadius markRadius : Int) : Prop :=\n  let mark_left : Int := x - markRadius + (if affected s then 768 else 0)\n  let mark_right : Int := x + markRadius + (if affected s then 768 else 0)\n  let markFrame_left : Int := x - frameRadius\n  let markFrame_right : Int := x + frameRadius\n  ((mark_left + mark_right) = (markFrame_left + markFrame_right))\n\ntheorem result (s : Screen) (x frameRadius markRadius : Int) (_hs : Allowed s) :\n    Rule s x frameRadius markRadius := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext, Quot.sound]",
+        "assumption": "The grid centers the logo before the relative offset. Rotation about its center preserves the horizontal midpoint.",
+        "css": "nav a{display:flex;align-items:center;height:44px;min-height:44px}\n@media(min-width:1131px) and (max-width:1279px){\n  html:not(.repair-mark) .brand i{left:12px}\n}",
+        "bands": []
+      }
+    ],
+    "repair-label": [
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The label box is sized in rem from a 16 px root. Its slot shrink-wraps that box up to the CSS cap. This tests box widths, independent of glyph metrics.\ndef affected (s : Screen) : Prop := 961 ≤ s.W ∧ s.W ≤ 1023 ∧ 480 ≤ s.H ∧ s.H ≤ 2160\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) : Prop :=\n  let verifyLabel_width : Int := (8192 * s.Z / 100)\n  let labelSlot_width : Int := if affected s then min (8192 * s.Z / 100) 9984 else (8192 * s.Z / 100)\n  (verifyLabel_width ≤ labelSlot_width)\n\ntheorem result (s : Screen) (_hs : Allowed s) :\n    (¬ Rule s) ↔ (961 ≤ s.W ∧ s.W ≤ 1023 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 122 ≤ s.Z) := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "assumption": "The label box is sized in rem from a 16 px root. Its slot shrink-wraps that box up to the CSS cap. This tests box widths, independent of glyph metrics.",
+        "css": ".verify-label{display:block;width:8rem;white-space:nowrap;text-align:center}\n@media(min-width:961px) and (max-width:1023px){\n  html:not(.repair-label) .label-slot{max-width:156px}\n}",
+        "bands": [
+          {
+            "min": 961,
+            "max": 1023,
+            "low": 480,
+            "high": 2160,
+            "minScale": 122
+          }
+        ]
+      },
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The label box is sized in rem from a 16 px root. Its slot shrink-wraps that box up to the CSS cap. This tests box widths, independent of glyph metrics.\ndef affected (_s : Screen) : Prop := False\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) : Prop :=\n  let verifyLabel_width : Int := (8192 * s.Z / 100)\n  let labelSlot_width : Int := if affected s then min (8192 * s.Z / 100) 9984 else (8192 * s.Z / 100)\n  (verifyLabel_width ≤ labelSlot_width)\n\ntheorem result (s : Screen) (_hs : Allowed s) :\n    Rule s := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext]",
+        "assumption": "The label box is sized in rem from a 16 px root. Its slot shrink-wraps that box up to the CSS cap. This tests box widths, independent of glyph metrics.",
+        "css": ".verify-label{display:block;width:8rem;white-space:nowrap;text-align:center}\n@media(min-width:961px) and (max-width:1023px){\n  html:not(.repair-label) .label-slot{max-width:156px}\n}",
+        "bands": []
+      }
+    ],
+    "repair-edge": [
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The action fits the content track before its relative offset. The auto left margin aligns its right edge with the inner padding edge.\ndef affected (s : Screen) : Prop := 913 ≤ s.W ∧ s.W ≤ 917 ∧ 480 ≤ s.H ∧ s.H ≤ 2160\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) (l r a : Int) : Prop :=\n  let wire_left : Int := l\n  let actionA_left : Int := a + (if affected s then 2432 else 0)\n  let actionA_right : Int := r - 832 + (if affected s then 2432 else 0)\n  let wire_right : Int := r\n  ((wire_left ≤ actionA_left) ∧ (actionA_right ≤ wire_right))\n\ntheorem result (s : Screen) (l r a : Int) (_hs : Allowed s) (_fits : l ≤ a ∧ a ≤ r - 832) :\n    (¬ Rule s l r a) ↔ (913 ≤ s.W ∧ s.W ≤ 917 ∧ 480 ≤ s.H ∧ s.H ≤ 2160) := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "assumption": "The action fits the content track before its relative offset. The auto left margin aligns its right edge with the inner padding edge.",
+        "css": ".wire{background:#fbfaf6;border:1px solid #465346;border-radius:4px;padding:12px;box-shadow:4px 4px 0 #b8c2ad}\n@media(min-width:913px) and (max-width:917px){\n  html:not(.repair-edge) .wire-action{left:38px}\n}",
+        "bands": [
+          {
+            "min": 913,
+            "max": 917,
+            "low": 480,
+            "high": 2160,
+            "minScale": 100
+          }
+        ]
+      },
+      {
+        "source": "import Lean\n\nnamespace LayoutLaw\n\n-- W and H are whole CSS pixels, Z is an integer percent of the fixture's\n-- default root font size. Box edges use hundredths of a CSS pixel.\nstructure Screen where\n  W : Int\n  H : Int\n  Z : Int\n\ndef Allowed (s : Screen) : Prop :=\n  320 ≤ s.W ∧ s.W ≤ 3840 ∧ 480 ≤ s.H ∧ s.H ≤ 2160 ∧ 100 ≤ s.Z ∧ s.Z ≤ 200\n\nstructure Box where\n  left : Int\n  top : Int\n  right : Int\n  bottom : Int\n\ndef Disjoint (a b : Box) : Prop :=\n  a.right ≤ b.left ∨ b.right ≤ a.left ∨ a.bottom ≤ b.top ∨ b.bottom ≤ a.top\n\nend LayoutLaw\n\nnamespace LayoutLaw\n-- The action fits the content track before its relative offset. The auto left margin aligns its right edge with the inner padding edge.\ndef affected (_s : Screen) : Prop := False\ninstance (s : Screen) : Decidable (affected s) := by unfold affected; infer_instance\n\ndef Rule (s : Screen) (l r a : Int) : Prop :=\n  let wire_left : Int := l\n  let actionA_left : Int := a + (if affected s then 2432 else 0)\n  let actionA_right : Int := r - 832 + (if affected s then 2432 else 0)\n  let wire_right : Int := r\n  ((wire_left ≤ actionA_left) ∧ (actionA_right ≤ wire_right))\n\ntheorem result (s : Screen) (l r a : Int) (_hs : Allowed s) (_fits : l ≤ a ∧ a ≤ r - 832) :\n    Rule s l r a := by\n  by_cases h : affected s\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n  · simp [Rule, h] <;> try omega\n    all_goals simp only [affected] at *\n    all_goals omega\n\n#print axioms result\nend LayoutLaw\n",
+        "detail": "'LayoutLaw.result' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "assumption": "The action fits the content track before its relative offset. The auto left margin aligns its right edge with the inner padding edge.",
+        "css": ".wire{background:#fbfaf6;border:1px solid #465346;border-radius:4px;padding:12px;box-shadow:4px 4px 0 #b8c2ad}\n@media(min-width:913px) and (max-width:917px){\n  html:not(.repair-edge) .wire-action{left:38px}\n}",
+        "bands": []
+      }
+    ]
+  }
+}

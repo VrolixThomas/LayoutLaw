@@ -12,7 +12,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="wrap mast">
     <a class="wordmark" href="#top"><i aria-hidden="true"></i>LayoutLaw</a>
-    <nav aria-label="Main"><a href="#scenarios">Scenarios</a><a href="#method">How it works</a><a href="./guide">For developers</a><a href="#faq">FAQ</a></nav>
+    <nav aria-label="Main"><a href="#scenarios">Scenarios</a><a href="#method">How it works</a><a href="./guide">For developers</a><a href="#faq">FAQ</a><a href="./checker?login=start" class="signin">Sign in</a></nav>
     <a class="button" href="./checker">Open checker <span aria-hidden="true">↗</span></a>
   </header>
   <main id="main">
@@ -145,8 +145,8 @@
       <div>
         <details open><summary>What does a proof cover?</summary><p>Each demo models whole-pixel widths from 320 to 3,840, heights from 480 to 2,160 and root font scales from 100% to 200% in one-percent steps. That makes 3,521 × 1,681 × 101 combinations. The proof depends on the CSS model and the assumptions listed in the proof inspector.</p></details>
         <details><summary>Why use Chrome as well as Lean?</summary><p>Lean checks the mathematical rule. Chrome renders the page at selected sizes so you can compare real measurements with the model. If the presets miss a failing interval, LayoutLaw renders an extra example inside it.</p></details>
-        <details><summary>Can I write my own rule?</summary><p>Yes. In the checker, describe a relationship between elements on the <a href="./demo">demo page</a>. Try “Keep 8 px between the heading and description.” If only measured sizes are supported, the result says so. Passing those samples leaves other sizes open.</p></details>
-        <details><summary>Do I need a Codex account?</summary><p>The ten prepared demos run locally with Lean. Writing a new rule uses your signed-in Codex CLI and its allowance. You can run a demo, try a repair and download the proof without a Codex request.</p></details>
+        <details><summary>Can I write my own rule?</summary><p>Yes. In the local checker, describe a relationship between elements on the <a href="./demo">demo page</a>. Try “Keep 8 px between the heading and description.” If only measured sizes are supported, the result says so. Passing those samples leaves other sizes open.</p></details>
+        <details><summary>Do I need a Codex account?</summary><p>The online demos compare live browser measurements with proofs verified by Lean before deployment. Writing a new rule uses your signed-in Codex CLI and its allowance. You can run a demo, try a repair and download the proof without a Codex request.</p></details>
         <details><summary>Can I test my own website?</summary><p>The interactive hunt uses a built-in page. The local project also includes a <a href="./checkout.html">checkout example</a> and a <a href="./guide#repo">repository guide</a> for connecting an owned page and its positioning stylesheet. That integration currently supports a narrower set of two-element checks.</p></details>
       </div>
     </section>
