@@ -16,3 +16,5 @@ npm --prefix layoutlaw start
 Open [the checker](http://127.0.0.1:4178/checker) and try the **Five-pixel escape** demo. The prepared checks work without an AI account. Custom rules use a locally signed-in Codex CLI. Optional Coere memory uses a server-side key in `layoutlaw/.env`.
 
 Read the [app guide](layoutlaw/README.md) for model assumptions, saved regression tests and the CLI for checking your own stylesheet. A proof covers the stated model. Browser measurements check specific rendered sizes.
+
+See the [Supabase setup and migrations guide](supabase/README.md) to link the checkout and enable hosted accounts.

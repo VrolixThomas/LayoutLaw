@@ -1,0 +1,11 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "layoutlaw",
+  "auth": {
+    "site_url": "http://127.0.0.1:4178",
+    "additional_redirect_urls": [
+      "http://127.0.0.1:4178/auth/callback",
+      "http://localhost:4178/auth/callback"
+    ]
+  }
+}

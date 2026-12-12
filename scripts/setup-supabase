@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Bootstrap or update LayoutLaw from a clean checkout. Use --apply to write.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+project="${SUPABASE_PROJECT_REF:-ziqyeyzudjseoltfdlsa}"
+case "${1:-}" in
+  ""|--apply) ;;
+  *) echo "Usage: ./scripts/setup-supabase [--apply]" >&2; exit 2 ;;
+esac
+cli() { ./scripts/supabase "$@" --output-format text; }
+cli config validate
+cli link --project-ref "$project" --yes
+cli db push --remote="$project" --skip-vault --dry-run
+cli config diff --remote="$project"
+if [[ "${1:-}" != --apply ]]; then
+  echo 'Preview only. Run ./scripts/setup-supabase --apply after reviewing the changes.'
+  exit 0
+fi
+cli db push --remote="$project" --skip-vault --yes
+cli config push --remote="$project" --yes
+cli migration list --remote="$project"
+# Keep the application's existing private settings. Never persist privileged keys.
+./scripts/supabase projects api-keys --remote="$project" -o json | node --input-type=module -e '
+import { readFileSync, writeFileSync } from "node:fs";
+const key = JSON.parse(readFileSync(0, "utf8")).find(row => row.type === "publishable")?.api_key;
+if (!/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key)) throw Error("No usable publishable API key.");
+const path = "layoutlaw/.env";
+let text = "";
+try { text = readFileSync(path,"utf8"); } catch (e) { if (e.code !== "ENOENT") throw e; }
+for (const [k,v] of Object.entries({ SUPABASE_URL: "https://"+process.argv[1]+".supabase.co", SUPABASE_PUBLISHABLE_KEY: key })) {
+  const pattern = new RegExp("^"+k+"=.*$", "m");
+  text = pattern.test(text) ? text.replace(pattern, k+"="+v) : text.trimEnd()+"\n"+k+"="+v+"\n";
+}
+writeFileSync(path, text, {mode:0o600});
+console.log("LayoutLaw server configuration updated.");
+' "$project"
