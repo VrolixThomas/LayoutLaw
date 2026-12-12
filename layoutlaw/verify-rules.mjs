@@ -6,6 +6,7 @@ import { proveRange } from './ranges.mjs';
 import { challenges } from './public/puzzle.mjs';
 import { compile } from './public/constraints.mjs';
 import { coverage, replayFor } from './public/model.mjs';
+import { proveStyle } from './style-proof.mjs';
 
 function keys(obj,allowed) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj) || Object.keys(obj).some(k=>!allowed.includes(k))) {
@@ -15,8 +16,12 @@ function keys(obj,allowed) {
 async function check(rule,root) {
   if (typeof rule?.name !== 'string' || !rule.name.trim()) throw Error('Give the rule a name.');
   if (Object.hasOwn(rule,'stylesheet')) {
-    keys(rule,['name','stylesheet','action','obstacle','parent','kind','px','fixed']);
     if (typeof rule.stylesheet !== 'string' || !rule.stylesheet.endsWith('.css')) throw Error('Expected a CSS file.');
+    if (Object.hasOwn(rule,'selector')) {
+      keys(rule,['name','stylesheet','selector','kind','px']);
+      return proveStyle(resolve(root,rule.stylesheet),rule);
+    }
+    keys(rule,['name','stylesheet','action','obstacle','parent','kind','px','fixed']);
     const {action,obstacle,parent,kind,px,fixed=false} = rule;
     const selectors = [action,obstacle,...(parent===undefined?[]:[parent])];
     if (new Set(selectors).size !== selectors.length || selectors.some(s=>typeof s!=='string' || !/^[.#]?[a-zA-Z][\w-]*$/.test(s))) {
@@ -42,13 +47,17 @@ async function check(rule,root) {
 
 export async function verifySuite(file) {
   const suite = JSON.parse(await readFile(file,'utf8'));
+  return verifyManifest(suite,dirname(resolve(file)));
+}
+
+export async function verifyManifest(suite,root) {
   keys(suite,['version','rules']);
   if (suite.version!==1 || !Array.isArray(suite.rules) || !suite.rules.length) throw Error('Expected version 1 and at least one rule.');
   const results = [];
   for (const rule of suite.rules) {
     const name = rule?.name;
     try {
-      const {status,witness,detail,bands,assumption} = await check(rule,dirname(resolve(file)));
+      const {status,witness,detail,bands,assumption} = await check(rule,root);
       results.push({name,status,witness,bands,assumption,
         counts:bands ? coverage(bands) : status==='proved' ? coverage([]) : undefined,
         reason:status==='inconclusive' ? detail : undefined});

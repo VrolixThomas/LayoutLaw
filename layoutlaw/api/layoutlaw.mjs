@@ -1,7 +1,8 @@
 import { beginLogin, finishLogin, cloudLibrary, hosted, sessionFor, reserveTranslation, cloudMemory } from '../supabase.mjs';
 
-import { isRule, makeRule } from '../hosted-rules.mjs';
+import { isRule, makeRule, requestsPreference } from '../hosted-rules.mjs';
 import { coere, deleteUser } from '../coere.mjs';
+import { agentRead, handleProfile } from '../profile.mjs';
 
 const limits = {
   minute:'Five AI checks per minute. Wait a minute or try a demo.',
@@ -28,8 +29,11 @@ async function ruleRequest(req,res,data,forget) {
   if (quota !== 'allowed') return res.status(429).send(limits[quota] || 'AI is unavailable. Try a demo.');
   const profile = coere && await cloudMemory(session).catch(()=>null);
   try {
-    const plan = await makeRule(data.rule.trim(),profile?.id);
-    if (!plan) return res.status(422).send(example);
+    const plan = await makeRule(data.rule.trim(),profile);
+    if (!plan) return res.status(422).send(requestsPreference(data.rule)
+      ? 'No unique Coere preference found for that rule. Include the pixel value or try again after processing.'
+      : example);
+    if (coere && !profile) plan.memory = 'unavailable';
     return res.json(plan);
   } catch {
     return res.status(503).send('AI could not check this rule. Try a demo or saved test.');
@@ -43,6 +47,12 @@ export default async function handler(req,res) {
   if (!hosted || !site) return res.status(503).send('Accounts are unavailable.');
   if ('https://'+req.headers.host !== site) return res.redirect(303,site+'/checker');
   const {op,code} = req.query;
+  if (op === 'agent' && req.method === 'GET') {
+    try {
+      const context = await agentRead(req.headers.authorization);
+      return context ? res.json(context) : res.status(401).send('Invalid or expired agent key.');
+    } catch { return res.status(503).send('Could not load agent context.'); }
+  }
   if (op === 'callback' && req.method === 'GET') {
     const ok = typeof code === 'string' && await finishLogin(req,res,code).catch(()=>false);
     return res.redirect(303,ok ? '/checker?login=ok' : '/checker?login=failed');
@@ -53,6 +63,10 @@ export default async function handler(req,res) {
     const data = req.body;
     if (!data || typeof data !== 'object' || JSON.stringify(data).length > 4096) return res.status(400).send('Invalid request.');
     if (op === 'start' && data.provider === 'github') return res.json(await beginLogin(req,res,data));
+    if (op === 'profile') {
+      const [status,result] = await handleProfile(req,res,data);
+      return status === 200 ? res.json(result) : res.status(status).send(result);
+    }
     if (op === 'library') {
       const library = await cloudLibrary(req,res,data);
       if (library.id) {

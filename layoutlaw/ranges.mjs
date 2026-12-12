@@ -53,12 +53,36 @@ const adapters = [
   // by the browser. Lean must establish the proposed interval in both directions.
   {
     key:'repair-nav', selector:'nav a:first-child', base:'nav',
-    assumption:'The links share a flex row with the declared gap in this band. Elsewhere their natural order holds, including a hidden first link at the origin.',
-    make(base, override) {
+    assumption:'Both links remain rendered in a single flex row, below the logo on phones. The row has a nonnegative gap and uses the declared gap in the affected band.',
+    make(base, override, stylesheet, fields) {
+      // Older exports compare just the two edges. Continue proving that exact
+      // predicate while excluding unrelated rules that only use viewport.width.
+      if (!fields.includes('how.right') && !fields.includes('checker.left')) return;
+      // Decline a full-range proof if a responsive override hides a link.
+      // Browser checks also measure each link's actual visibility and size.
+      const navRules = [];
+      let hidden = false;
+      stylesheet.walkRules(node => {
+        if (!/(?:^|[\s,.-])(?:nav|project-nav|header|a)\b/.test(node.selector)) return;
+        const style = declarations(node);
+        if (style.display === 'none' || ['hidden','collapse'].includes(style.visibility) ||
+            Number(style.opacity) === 0) hidden = true;
+        if (node.selector === 'nav a' || node.selector.startsWith('.project-nav nav')) {
+          navRules.push(node.parent.name === 'media' ? '@media ' + node.parent.params + ' { ' + node + ' }' : node);
+        }
+      });
+      if (hidden || base.display !== 'flex') return;
       return {
+        css:navRules.join('\n'),
         parameters:' (edge gap : Int)', arguments:' edge gap',
         assumptions:' (_order : 0 ≤ gap) (_flex : affected s → gap = ' + units(base.gap) + ')',
-        fields:{'how.right':shift('edge',override.left), 'checker.left':'edge + gap'},
+        fields:{
+          'viewport.width':'s.W * 64',
+          'checker.visible':'64',
+          'how.visible':'64',
+          'how.right':shift('edge',override.left),
+          'checker.left':'edge + gap',
+        },
       };
     },
   },
@@ -147,7 +171,7 @@ export async function proveRange(tokens, repairs, rows, failures) {
     base = rules.get(candidate.base || 'nav a');
     override = rules.get('html:not(.' + candidate.key + ') ' + candidate.selector);
     if (!override || !base || override.parent.name !== 'media') continue;
-    const model = candidate.make(declarations(base),declarations(override));
+    const model = candidate.make(declarations(base),declarations(override),base.root(),expression.fields);
     if (!model) continue;
     if (model.fields) {
       if (!expression.fields.every(key => Object.hasOwn(model.fields,key))) continue;
@@ -193,6 +217,6 @@ end LayoutLaw
 `;
   const result = await checkLean(source);
   if (!result.success || result.log.includes('sorryAx') || !result.log.includes("'LayoutLaw.result'")) return null;
-  return {source,detail:result.log, assumption:selected.assumption, css:[base,override.parent].join('\n'),
+  return {source,detail:result.log, assumption:selected.assumption, css:[base,spec.css,override.parent].filter(Boolean).join('\n'),
     bands:repaired ? [] : [{min:W[0],max:W[1],low:H[0],high:H[1],minScale}]};
 }

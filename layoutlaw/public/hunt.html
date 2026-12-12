@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LayoutLaw · The layout hunt</title>
+  <title>LayoutLaw · Bug Hunter</title>
   <link rel="stylesheet" href="./hunt.css">
   <link rel="stylesheet" href="./account.css">
 </head>
@@ -15,65 +15,168 @@
   <main>
     <section class="sidebar">
       <div class="objective">
-        <div class="split"><h1>Layout hunt</h1><output id="score" aria-live="polite"></output></div>
-        <div class="meter" id="meter" aria-hidden="true"></div>
-        <p id="goal">Find ten flaws in one responsive page. Try a demo or write your own rule.</p>
+        <div class="split">
+          <h1>Bug Hunter</h1>
+          <button type="button" id="restart" aria-haspopup="dialog" disabled><span aria-hidden="true">↺</span> Reset hunt</button>
+        </div>
+        <div class="split progress">
+          <output id="score" aria-live="polite"></output>
+          <div class="meter" id="meter" aria-hidden="true"></div>
+        </div>
+        <p id="goal">Check a rule to find a bug on the demo page.</p>
       </div>
       <form id="form">
-        <label class="sr" for="demos">Run a demo rule</label>
-        <select id="demos" disabled><option value="">Run a demo rule…</option></select>
-        <label for="rule">What should always be true?</label>
-        <textarea id="rule" maxlength="400" required rows="3" placeholder="Describe a layout rule in your own words…"></textarea>
-        <div class="split"><button type="button" class="quiet" id="hint">Need a hint?</button>
-          <button type="submit" class="primary" id="check" disabled>Check rule <span>↗</span></button></div>
+        <div class="modes" role="group" aria-label="Rule source">
+          <button type="button" id="demoMode" aria-pressed="true" disabled>Demo rules</button>
+          <button type="button" id="customMode" aria-pressed="false" disabled>Write a rule</button>
+        </div>
+        <div id="demoInput">
+          <label class="sr" for="demos">Choose a demo rule</label>
+          <select id="demos" disabled></select>
+          <p id="demoRule"></p>
+        </div>
+        <div id="customInput" hidden>
+          <label for="rule">What should always be true on this page?</label>
+          <textarea id="rule" maxlength="400" required rows="2" placeholder="Keep the Verify button above the footer." disabled></textarea>
+          <p id="privacy" hidden>OpenAI interprets custom rules. Coere remembers them for your account.</p>
+        </div>
+        <div class="split" id="submitRow">
+          <button type="submit" class="primary" id="check" disabled>Check rule</button>
+          <button type="button" class="quiet" id="hint">Need a hint?</button>
+        </div>
         <div id="clue" hidden>
           <p id="clueText"></p>
           <button type="button" id="useHint">Use this rule</button>
           <button type="button" id="nextHint">Another hint</button>
         </div>
       </form>
-      <div id="memory" hidden>
-        <small>Coere remembers custom rules and replies for the active profile.</small>
-        <button type="button" class="quiet" id="forget">Forget memory</button>
-        <small id="memoryStatus" role="status"></small>
-      </div>
       <div role="status" id="status"></div>
-      <section id="result" hidden>
-        <small id="engine"></small>
-        <h2 id="verdict"></h2>
+      <small id="memoryStatus" role="status"></small>
+      <section id="result" aria-labelledby="verdict" hidden>
+        <h2 id="verdict" tabindex="-1"></h2>
         <p id="readback"></p>
-        <dl id="totals" hidden>
-          <div><dt>Modeled combinations</dt><dd id="total"></dd></div>
-          <div><dt>Passing</dt><dd id="passing"></dd></div>
-          <div><dt>Failing</dt><dd id="failing"></dd></div>
-        </dl>
-        <p id="coverage"></p>
+        <div id="fact" aria-live="polite"></div>
         <div id="boundaries" role="group" aria-label="Compare nearby widths" hidden></div>
-        <div id="fact"></div>
-        <p id="evidence"></p>
+        <p id="coverage"></p>
         <p id="solution"></p>
         <div class="actions">
           <button class="primary" id="repair">Apply fix &amp; recheck</button>
-          <button id="proof">Inspect proof</button>
+          <button id="nextBug">Next bug →</button>
           <button id="saveTest">Save as test</button>
         </div>
+        <details id="breakdown">
+          <summary>Measurements and proof</summary>
+          <small id="engine"></small>
+          <p id="evidence"></p>
+          <dl id="totals" hidden>
+            <div><dt>Modeled combinations</dt><dd id="total"></dd></div>
+            <div><dt>Passing</dt><dd id="passing"></dd></div>
+            <div><dt>Failing</dt><dd id="failing"></dd></div>
+          </dl>
+          <button id="proof">Inspect proof</button>
+        </details>
       </section>
-      <section id="library" tabindex="-1" aria-label="My saved tests">
-        <h2>Regression tests</h2>
-        <p id="identity">Sign in to keep your rules across visits.</p>
-        <div id="tests"></div>
-        <div id="suite" hidden><button id="runAll">Run all</button> <a id="export" download="layoutlaw.json">Export tests</a></div>
-        <p id="testStatus" role="status"></p>
-        <a href="./guide#saved">Using tests in a repo ↗</a>
-      </section>
-      <section id="finds">
-        <div class="split"><h2>Findings</h2><small id="repaired"></small></div>
-        <div id="list"></div>
-        <button id="restart" class="quiet">Reset hunt</button>
-      </section>
+      <div class="extras">
+        <details id="finds">
+          <summary>Findings <small id="repaired"></small></summary>
+          <div id="list"></div>
+        </details>
+        <details id="library" tabindex="-1">
+          <summary>Saved tests</summary>
+          <p id="identity">Sign in to keep your rules across visits.</p>
+          <div id="tests"></div>
+          <div id="suite" hidden><button id="runAll">Run all</button> <a id="export" download="layoutlaw.json">Export tests</a></div>
+          <p id="testStatus" role="status"></p>
+          <a href="./guide#saved">Using tests in a repo ↗</a>
+        </details>
+        <details id="memory" hidden>
+          <summary>Coere memory <small id="memoryMode"></small></summary>
+          <div id="memoryOverview" hidden>
+            <div class="modes" id="memoryViews" role="group" aria-label="Memory view">
+              <button id="myMemory" aria-pressed="true">My memory</button>
+              <button id="demoMemory" aria-pressed="false">Demo profile</button>
+            </div>
+            <div class="recall">
+              <h3 id="recallTitle">Design preference</h3>
+              <div id="preferenceList" aria-live="polite"></div>
+              <button id="usePreference" hidden>Use my preferred height</button>
+            </div>
+            <div class="memoryRow">
+              <h3 id="repeatHeading">Recurring bugs</h3>
+              <div id="repeatSummary"></div>
+              <button class="quiet" id="reviewRepeat">Review suggestions</button>
+            </div>
+            <div class="memoryRow">
+              <h3>Checks for your agent <span id="agentScope">Read-only</span></h3>
+              <div id="agentSummary" aria-live="polite"></div>
+              <button class="quiet" id="reviewAgent">Connect an agent</button>
+            </div>
+            <div id="demoActions" hidden>
+              <button class="primary" id="switchPreview">Try phone size</button>
+              <small>Sample profile · Live preview measurements</small>
+            </div>
+          </div>
+          <div id="memoryControls">
+            <details id="memoryExamples" hidden>
+              <summary>Teach Coere a preference</summary>
+              <p>Choose a prompt, then press <strong>Check rule</strong>. Wait for the first update before asking again.</p>
+              <button type="button">I prefer the Verify button to be at least 48 px tall.</button>
+              <button type="button">Use my preferred minimum height for the Verify button.</button>
+            </details>
+            <details>
+              <summary>Memory settings</summary>
+              <small id="memoryOwner"></small>
+              <p>Clearing memory also removes your standards, recurring issues and agent key. Saved tests stay.</p>
+              <a href="./guide#memory">How memory works ↗</a>
+              <button type="button" class="quiet" id="forget">Forget memory</button>
+              <small id="forgetStatus" role="status"></small>
+            </details>
+          </div>
+        </details>
+        <details id="personal" hidden>
+          <summary>My design standards <small id="personalCount"></small></summary>
+          <p id="standardIntro">Set your spacing, tap size and content width once. Check them together on every visit.</p>
+          <div id="standardRules"></div>
+          <div class="actions">
+            <button id="checkStandards" class="primary" hidden>Check my standards</button>
+            <button id="editStandards" aria-controls="standardEditor" aria-expanded="false" disabled>Add standards</button>
+            <button id="importStandards" hidden>Review Coere preferences</button>
+          </div>
+          <div id="standardEditor" hidden>
+            <p>Describe your standards or fill in the values below.</p>
+            <label for="standardsText">Design requirements</label>
+            <textarea id="standardsText" rows="3" maxlength="400" placeholder="16px padding, 48px touch targets and a maximum content width of 1200px"></textarea>
+            <div class="actions"><button id="parseStandards">Fill fields</button></div>
+            <div id="standardFields"></div>
+            <p>Saving replaces your account standards and shares them with Coere when available. Tap size checks both dimensions.</p>
+            <button class="primary" id="storeStandards">Save standards</button>
+          </div>
+          <p id="personalStatus" role="status"></p>
+          <div id="recommendations"></div>
+          <details id="learningSettings">
+            <summary>Recurring issues <small id="learningState"></small></summary>
+            <label class="learn"><input type="checkbox" id="learning"> Learn from failed checks</label>
+            <p>After two failures, LayoutLaw suggests the check and sends Coere a summary. Reruns count. Turn off to pause tracking and hide suggestions.</p>
+          </details>
+          <details id="agentSettings">
+            <summary>Connect a coding agent</summary>
+            <p>Share your standards and recurring checks. The read-only key expires in 30 days. Keep it out of chat and Git.</p>
+            <div class="actions"><button id="issueAgent">Create key</button><button id="revokeAgent" hidden>Revoke</button>
+            <a id="downloadProfile" download="layoutlaw.profile.json">Download profile</a></div>
+            <small id="agentExpiry"></small>
+            <div id="issued" hidden>
+              <label for="agentKey">Copy once as LAYOUTLAW_AGENT_KEY</label>
+              <input id="agentKey" readonly type="password" autocomplete="off">
+              <button id="copyAgent">Copy key</button> <button id="hideAgent">Dismiss</button>
+            </div>
+            <a href="./guide#agents">Agent setup and examples ↗</a>
+          </details>
+        </details>
+      </div>
     </section>
     <section class="stage" aria-label="Responsive preview">
       <div class="tools">
+        <strong>Demo preview</strong>
         <label class="sr" for="device">Screen preset</label><select id="device"></select>
         <div class="dims">
           <input type="number" aria-label="Viewport width" min="320" max="3840" id="width">
@@ -81,7 +184,7 @@
           <input type="number" aria-label="Viewport height" min="480" max="2160" id="height">
         </div>
         <label for="scale" class="sr">Root font scale</label><select id="scale"></select>
-        <a href="./demo" target="_blank" rel="noopener">Demo page ↗</a>
+        <a href="./demo" target="_blank" rel="noopener">Open original ↗</a>
       </div>
       <div class="canvas" id="canvas">
         <div id="frame"><iframe title="LayoutLaw demo site" id="preview" src="./demo"></iframe></div>
@@ -130,8 +233,9 @@
     <p><a id="measurements" download="BrowserObservations.lean">Download measurement proof ↓</a></p>
     </div>
   </dialog>
-  <dialog id="confirm">
-    <h2>Start a new hunt?</h2><p>This clears your discoveries and restores all ten flaws in this browser.</p>
+  <dialog id="confirm" aria-labelledby="resetTitle">
+    <h2 id="resetTitle">Reset Bug Hunter?</h2>
+    <p>This clears your findings, fixes and current rule in this browser and restores the desktop preview. Your saved tests, design standards and Coere memory stay intact.</p>
     <form method="dialog" class="actions"><button>Cancel</button><button id="clear" class="primary">Reset hunt</button></form>
   </dialog>
   <script type="module" src="./hunt.mjs"></script>

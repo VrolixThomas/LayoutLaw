@@ -1,0 +1,11 @@
+{
+  "bindings": {
+    "padding": {"stylesheet":"components.css","selector":".panel"},
+    "target": {"stylesheet":"components.css","selector":".submit"},
+    "content": {"stylesheet":"components.css","selector":"main"},
+    "gap": {"stylesheet":"../store/checkout.css","action":".pay","obstacle":".notice"}
+  },
+  "rules": [
+    {"name":"Keep checkout clear of the notice","stylesheet":"../store/checkout.css","action":".pay","obstacle":".notice","kind":"disjoint"}
+  ]
+}

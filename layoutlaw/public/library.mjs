@@ -9,7 +9,10 @@ export async function connectLibrary({snapshot,rerun,busy}) {
   $('loginSite').textContent = 'This browser · '+location.host;
   let queued;
   let running = false;
-  const notice = text => { $('testStatus').textContent = text; };
+  const notice = text => {
+    $('library').open = true;
+    $('testStatus').textContent = text;
+  };
 
   async function request(action,fields={}) {
     profile = await accountRequest(action,{account:profile.id,...fields});
@@ -41,7 +44,7 @@ export async function connectLibrary({snapshot,rerun,busy}) {
     if (online && !name && !profile.github) $('accessStatus').textContent = 'GitHub sign-in is unavailable. Reload to try again.';
     $('identity').textContent = name ? rules.length+' saved for '+accountName(profile) :
       'Guest mode · Sign in to save and rerun your tests.';
-    $('memory').querySelector('small').textContent = 'Coere remembers custom rules and replies for '+
+    $('memoryOwner').textContent = 'Coere remembers custom rules and replies for '+
       (name ? accountName(profile) : 'this browser')+'.';
     $('tests').replaceChildren();
     $('suite').hidden = !rules.length;
@@ -180,5 +183,5 @@ export async function connectLibrary({snapshot,rerun,busy}) {
   }
   if (location.hash === '#library') focusAccountSection('library');
   if (location.hash === '#memory' && profile.id && profile.memory) focusAccountSection('memory');
-  return {id:profile.id,ai:profile.ai,memory:profile.memory};
+  return {id:profile.id,ai:profile.ai,memory:profile.memory,cloud:profile.hosted};
 }

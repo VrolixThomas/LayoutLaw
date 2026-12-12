@@ -2,6 +2,7 @@ import { accountId, library } from './accounts.mjs';
 import { hosted, beginLogin, finishLogin, cloudLibrary, sessionFor, cloudMemory } from './supabase.mjs';
 import { signedIn, translate } from './codex.mjs';
 import { coere } from './coere.mjs';
+import { agentRead, handleProfile } from './profile.mjs';
 import { forgetProfile, profileId, translateTurn } from './memory-profile.mjs';
 import { proveRange } from './ranges.mjs';
 import { proveSamples } from './samples.mjs';
@@ -24,7 +25,9 @@ const assets = new Map([
   ['/checker',['hunt.html','text/html']], ['/guide',['guide.html','text/html']],
   ['/landing.css',['landing.css','text/css']], ['/landing.mjs',['landing.mjs','text/javascript']],
   ['/account.mjs',['account.mjs','text/javascript']], ['/account.css',['account.css','text/css']],
-  ['/library.mjs',['library.mjs','text/javascript']],
+  ['/agent-instructions.md',['agent-instructions.md','text/markdown']],
+  ['/library.mjs',['library.mjs','text/javascript']], ['/memory.mjs',['memory.mjs','text/javascript']],
+  ['/standards.mjs',['standards.mjs','text/javascript']], ['/personal.mjs',['personal.mjs','text/javascript']],
   ['/hunt.css', ['hunt.css', 'text/css']], ['/hunt.mjs', ['hunt.mjs', 'text/javascript']],
   ['/constraints.mjs', ['constraints.mjs', 'text/javascript']], ['/puzzle.mjs', ['puzzle.mjs', 'text/javascript']], ['/style.css', ['style.css', 'text/css']],
   ['/rule.mjs', ['rule.mjs', 'text/javascript']], ['/resolve.mjs', ['resolve.mjs', 'text/javascript']],
@@ -40,9 +43,13 @@ const server = createServer(async (req, res) => {
   }
   try {
     const url = new URL(req.url, 'http://localhost');
-    const challenge = ['/translate', '/observations', '/status', '/library', '/memory/forget', '/auth/start', '/auth/callback'].includes(url.pathname);
+    const challenge = ['/profile','/agent/context','/translate', '/observations', '/status', '/library', '/memory/forget', '/auth/start', '/auth/callback'].includes(url.pathname);
     if (challenge && (externalPage || !['127.0.0.1:' + server.address().port, 'localhost:' + server.address().port].includes(req.headers.host))) {
       return send(403, 'text/plain', 'Open the challenge on localhost.');
+    }
+    if (hosted && req.method === 'GET' && url.pathname === '/agent/context') {
+      const context = await agentRead(req.headers.authorization);
+      return context ? send(200,'application/json',JSON.stringify(context)) : send(401,'text/plain','Invalid or expired agent key.');
     }
     if (hosted && req.method === 'GET' && url.pathname === '/auth/callback') {
       const ok = await finishLogin(req, res, url.searchParams.get('code')).catch(()=>false);
@@ -77,6 +84,13 @@ const server = createServer(async (req, res) => {
         if (req.headers.origin !== 'http://' + req.headers.host) return send(403,'text/plain','Open the local checker.');
         try { return send(200,'application/json', JSON.stringify(await beginLogin(req,res,data))); }
         catch (error) { return send(422,'text/plain',error.status === 429 ? 'Wait a minute before requesting another link.' : 'Could not start sign-in. Please try again.'); }
+      }
+      if (url.pathname === '/profile') {
+        if (!hosted) return send(503,'text/plain','Connect Supabase to sync standards.');
+        try {
+          const [status,result] = await handleProfile(req,res,data);
+          return status===200 ? send(200,'application/json',JSON.stringify(result)) : send(status,'text/plain',result);
+        } catch { return send(422,'text/plain','Could not update your profile. Reload and retry.'); }
       }
       if (url.pathname === '/library') {
         try {

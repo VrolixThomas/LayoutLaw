@@ -9,6 +9,8 @@
     {"source": "/translate", "destination": "/api/layoutlaw?op=translate"},
     {"source": "/memory/forget", "destination": "/api/layoutlaw?op=forget"},
     {"source": "/library", "destination": "/api/layoutlaw?op=library"},
+    {"source": "/profile", "destination": "/api/layoutlaw?op=profile"},
+    {"source": "/agent/context", "destination": "/api/layoutlaw?op=agent"},
     {"source": "/auth/start", "destination": "/api/layoutlaw?op=start"},
     {"source": "/auth/callback", "destination": "/api/layoutlaw?op=callback"}
   ],

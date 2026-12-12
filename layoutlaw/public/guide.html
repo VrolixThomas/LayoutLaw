@@ -11,8 +11,8 @@
 <body id="top">
   <header class="wrap mast">
     <a class="wordmark" href="./"><i aria-hidden="true"></i>LayoutLaw</a>
-    <nav aria-label="Guide"><a href="#saved">Saved tests</a><a href="#repo">Your repo</a><a href="#agents">AI agents</a><a class="mobile-checker" href="./checker">Checker ↗</a></nav>
-    <a class="button" href="./checker">Open checker ↗</a>
+    <nav aria-label="Guide"><a href="#saved">Saved tests</a><a href="#repo">Your repo</a><a href="#agents">AI agents</a><a class="mobile-checker" href="./checker">Bug Hunter ↗</a></nav>
+    <a class="button" href="./checker">Bug Hunter ↗</a>
     <div id="accountBox"><button type="button" class="account-toggle" disabled>Checking account…</button></div>
   </header>
   <main class="wrap guide">
@@ -21,9 +21,24 @@
     <section id="saved">
       <h2>Save a browser test</h2>
       <p>Run the <a href="./checker?demo=repair-edge">five-pixel example</a>. Choose <strong>Apply fix &amp; recheck</strong>, then <strong>Save as test</strong>. The account button at the top right shows who is signed in. Open it to see the current browser and other sessions, jump to your saved tests, or sign out on this site. A local server and the live site have separate sign-ins.</p>
-      <p>Under <strong>Regression tests</strong>, select a saved rule or choose <strong>Run all</strong>. Each test keeps its interpreted constraint and active preview fixes. The checker loads the latest demo CSS and measures the page again. It records the last result, time and run count under your account.</p>
+      <p>Under <strong>Saved tests</strong>, select a saved rule or choose <strong>Run all</strong>. Each test keeps its interpreted constraint and active preview fixes. The checker loads the latest demo CSS and measures the page again. It records the last result, time and run count under your account.</p>
       <p>Choose <strong>Export tests</strong> to download <code>layoutlaw.json</code>. The exported rules still refer to the built-in demo. Run them against this checkout with the command below. Browser-only rules return an inconclusive result in the command line.</p>
       <pre><code>node layoutlaw/verify-rules.mjs ./layoutlaw.json</code></pre>
+    </section>
+    <section id="memory">
+      <h2>Reuse a preference with Coere</h2>
+      <p>Open the <a href="./checker#memory-demo">demo profile</a> and select <strong>Try phone size</strong>. LayoutLaw checks the sample profile against the current preview. Your account stays unchanged.</p>
+      <p>For a live recall, sign in on <a href="./checker#memory">Bug Hunter</a>. Under <strong>My memory</strong>, expand <strong>Teach Coere a preference</strong>. Select “I prefer the Verify button to be at least 48 px tall.” Choose <strong>Check rule</strong> and wait for the memory update.</p>
+      <p>Next, check “Use my preferred minimum height for the Verify button.” The checker shows the value it recalled. If Coere finds no matching preference or returns conflicting values, enter the number explicitly.</p>
+      <p>Custom checks send the rule to OpenAI and Coere. Coere receives a random profile ID and the interpreted rule. OpenAI may receive relevant memories. Avoid sensitive information. Choosing <strong>Forget memory</strong> also clears your design standards and recurring issues and revokes your agent key. Saved tests keep their exact values and run independently of both services.</p>
+    </section>
+    <section id="standards">
+      <h2>Check your design standards</h2>
+      <p>Sign in, open <a href="./checker#standards">My design standards</a>, choose <strong>Add standards</strong> or <strong>Edit</strong> and try “16px padding, 48px touch targets and a maximum content width of 1200px.” Choose <strong>Fill fields</strong> or import recent preferences from Coere. Review the values and choose <strong>Save standards</strong>.</p>
+      <p>The demo checks left padding on the formula strip, both dimensions of the Verify button, the width of the main content and the gap above the footer. Select <strong>Check my standards</strong> or type “Check this website against my usual design standards.” Each result shows whether Lean verified the model or the browser sampled the layout.</p>
+      <h3>Catch recurring issues</h3>
+      <p>Open <strong>Recurring issues</strong> and enable <strong>Learn from failed checks</strong>. Run the same failing standard or demo twice. LayoutLaw recommends that check across visits. Open the suggestion to inspect the failure, apply a supported fix and save the result as a test.</p>
+      <p>Supabase keeps exact settings and counts per account. Saving a set of standards or reaching a second failure sends a summary to Coere when available. Turning learning off pauses counting and hides suggestions. Forgetting memory clears the profile and revokes agent access. Saved tests and downloaded files keep their original values.</p>
     </section>
     <section id="repo">
       <h2>Check another repository</h2>
@@ -73,14 +88,32 @@ npm --prefix layoutlaw run verify</code></pre>
       <p>The command checks the supplied stylesheet. Check the actual DOM and any other CSS that might override its geometry separately. The README describes a same-origin browser integration for two-element overlap rules.</p>
     </section>
     <section id="agents">
-      <h2>Give your agent a test</h2>
-      <p>Put this instruction in your repo’s agent guide. Adapt the path to your checkout.</p>
-      <pre><code>Before editing a layout, write the intended constraint in layoutlaw.json. Preserve existing rules. Run the tests on the original CSS, implement the change, then rebuild and run again.
-
-node ../zerotodemo/layoutlaw/verify-rules.mjs layoutlaw.json
-
-Read the JSON results. If a counterexample appears, reproduce its width, height and root font scale, fix the CSS and rerun. Keep the rule and threshold intact. Report any unsupported model. Finish only when every required rule is proved.</code></pre>
-      <p>The command writes JSON to standard output. It does not need a browser, a Codex account or a Coere key.</p>
+      <h2>Connect a coding agent</h2>
+      <p>Try the included checkout example from the repository root. It uses a sample profile and runs five Lean checks locally.</p>
+      <pre><code>npm --prefix layoutlaw run agent:demo</code></pre>
+      <p>Open <a href="./checker#standards">My design standards</a> and expand <strong>Connect a coding agent</strong>. Download a profile for offline use, or create a read-only key and store it as <code>LAYOUTLAW_AGENT_KEY</code> in your agent’s secret manager. One key is active per account. It expires in 30 days and can be revoked at any time.</p>
+      <p><a href="./agent-instructions.md" download>Download the agent instructions ↗</a> and adapt the paths in your project. The live key reads standards and suggestions. It cannot change them or access prompts and saved tests.</p>
+      <h3>Map standards to your CSS</h3>
+      <p>Create <code>bindings.json</code> in the app. Each entry connects a standard to a stylesheet and selector. Include every saved standard. Your agent can add project-specific checks to the optional <code>rules</code> array.</p>
+      <pre><code>{
+  "bindings": {
+    "padding": {"stylesheet":"components.css","selector":".panel"},
+    "target": {"stylesheet":"components.css","selector":".submit"},
+    "content": {"stylesheet":"components.css","selector":"main"},
+    "gap": {"stylesheet":"checkout.css","action":".pay","obstacle":".notice"}
+  }
+}</code></pre>
+      <p>For component checks, use a dedicated stylesheet with distinct simple selectors. Use whole pixels for width, height and left padding, border-box sizing for dimensions, and optional min/max-width media queries. The verifier checks declared sizes. Inspect flex, grid, inherited styles and actual hit areas in a browser. The gap uses the two-box model above.</p>
+      <pre><code>.panel { padding-left: 16px; }
+.submit { box-sizing: border-box; width: 140px; height: 48px; }
+main { box-sizing: border-box; width: 1140px; }</code></pre>
+      <h3>Read, generate, verify and save</h3>
+      <p>Read the profile before generating the page. Review suggested checks and map the relevant ones to the project. Build your CSS, check it, then use any counterexample to guide the next edit. For offline use append <code>--profile layoutlaw.profile.json</code> to each agent command.</p>
+      <pre><code>node ../zerotodemo/layoutlaw/agent.mjs context
+node ../zerotodemo/layoutlaw/agent.mjs plan bindings.json
+node ../zerotodemo/layoutlaw/agent.mjs check bindings.json
+node ../zerotodemo/layoutlaw/agent.mjs check bindings.json --save</code></pre>
+      <p>After a successful check, <code>--save</code> creates <code>layoutlaw.json</code> beside the bindings. It refuses to overwrite an existing suite. Commit the reviewed rules and run <code>verify-rules.mjs</code> in CI. The CLI keeps your CSS local.</p>
       <dl>
         <dt>Exit 0</dt><dd>Lean proved every rule for the supplied CSS model.</dd>
         <dt>Exit 1</dt><dd>At least one counterexample. Read <code>witness</code> for a failing screen.</dd>

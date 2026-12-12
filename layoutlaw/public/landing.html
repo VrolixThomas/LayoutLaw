@@ -14,22 +14,21 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="wrap mast">
     <a class="wordmark" href="#top"><i aria-hidden="true"></i>LayoutLaw</a>
-    <nav aria-label="Main"><a href="#scenarios">Scenarios</a><a href="#method">How it works</a><a href="./guide">For developers</a><a href="#faq">FAQ</a><a class="mobile-checker" href="./checker">Checker ↗</a></nav>
-    <a class="button" href="./checker">Open checker <span aria-hidden="true">↗</span></a>
+    <nav aria-label="Main"><a href="#scenarios">Examples</a><a href="#method">How it works</a><a href="./guide">Developer guide</a><a href="#pricing">Pricing</a><a class="hunt-link" href="./checker">Bug Hunter ↗</a></nav>
     <div id="accountBox"><button type="button" class="account-toggle" disabled>Checking account…</button></div>
   </header>
   <main id="main">
     <section class="wrap hero" aria-labelledby="headline">
       <div class="intro">
-        <h1 id="headline">Prove your<br>layout holds.</h1>
-        <p>Describe a layout rule in plain English. LayoutLaw uses math to find the screen sizes where it breaks, even between your usual device presets.</p>
+        <h1 id="headline">Catch hidden<br>layout bugs.</h1>
+        <p>LayoutLaw finds the screen sizes where your CSS breaks a rule. Try it on a demo page, apply a fix and check it again.</p>
         <div class="links">
-          <a class="button" href="./checker?demo=repair-edge">Run the five-pixel demo <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="#scenarios">Explore all ten <span aria-hidden="true">↓</span></a>
+          <a class="button" href="./checker?demo=repair-edge">Run this example <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#scenarios">Browse 10 bugs <span aria-hidden="true">↓</span></a>
         </div>
       </div>
       <figure class="experiment failing" id="experiment">
-        <figcaption><strong>The five-pixel escape</strong><output for="width" id="result">25 px outside</output></figcaption>
+        <figcaption><strong>Does the button fit?</strong><output for="width" id="result">25 px outside</output></figcaption>
         <div class="graph" aria-hidden="true">
           <div class="sketch">
             <div class="measure"><span id="size">915 px</span></div>
@@ -49,115 +48,139 @@
           </div>
         </div>
         <div class="controls">
-          <label for="width">Drag to resize</label>
+          <label for="width">Width</label>
           <input type="range" min="900" max="930" value="915" id="width" aria-describedby="instruction">
           <button type="button" id="fix" aria-pressed="false">Preview fix</button>
         </div>
-        <p id="instruction">The button slips out of its frame only at widths of 913–917 px.</p>
+        <p id="instruction">Try 913–917 px. These are the only five widths where the button sticks out.</p>
       </figure>
     </section>
-    <section class="reach" aria-labelledby="scope">
-      <div class="wrap scope">
-        <div><h2 id="scope">597,798,901</h2><p>combinations in each demo’s CSS model</p></div>
-        <div class="explain">
-          <p>All 62 browser presets miss the five-pixel bug. Lean proves exactly where the button escapes, covering <strong>848,905 failing combinations</strong>. Chrome then replays one at 915 px.</p>
-          <a class="text-link" href="#method">See how the proof works <span aria-hidden="true">↓</span></a>
-        </div>
-      </div>
-    </section>
     <section class="wrap scenarios" id="scenarios" aria-labelledby="cases">
-      <h2 id="cases">What can you check?</h2>
-      <p class="lead">Pick a scenario to run its rule on the demo page. Inspect the failure, apply a CSS fix and check it again.</p>
-      <div class="filters" role="group" aria-label="Filter scenarios" hidden>
-        <button type="button" aria-pressed="true" data-group="all">All scenarios</button>
+      <h2 id="cases">Try Bug Hunter</h2>
+      <p class="lead">Pick a bug to see it on the demo page. All ten work without signing in.</p>
+      <div class="filters" role="group" aria-label="Filter bugs" hidden>
+        <button type="button" aria-pressed="true" data-group="all">All bugs</button>
         <button type="button" aria-pressed="false" data-group="layout">Layout</button>
         <button type="button" aria-pressed="false" data-group="interaction">Interaction</button>
         <button type="button" aria-pressed="false" data-group="text">Text</button>
-        <span id="count" role="status">10 scenarios</span>
+        <span id="count" role="status">10 bugs</span>
       </div>
       <div class="directory">
         <a href="./checker?demo=layout-repaired" data-kind="interaction">
           <svg viewBox="0 0 80 60" aria-hidden="true"><rect x="29" y="12" width="39" height="22" rx="3"/><path d="M7 29H73V49H7Z"/><path class="fault" d="M29 29h39v5H29z"/></svg>
-          <div><h3>Covered action</h3><p>A fixed footer covers part of the Verify button on phones and small tablets. Check that the two boxes never overlap.</p></div>
+          <div><h3>Covered action</h3><p>The footer covers the Verify button on smaller screens.</p></div>
         </a>
         <a href="./checker?demo=repair-edge" data-kind="layout">
           <svg viewBox="0 0 80 60" aria-hidden="true"><path d="M9 10H58V50H9Z"/><rect x="35" y="23" width="37" height="16" rx="2"/><path class="fault" d="M58 23h14v16H58z"/><path class="guide-line" d="M58 4v52"/></svg>
-          <div><h3>Five-pixel escape</h3><p>A narrow media query pushes the action past its frame. Check horizontal containment at every width, including 913–917 px.</p></div>
+          <div><h3>Five-pixel escape</h3><p>Action A slips outside the diagram at widths of 913–917 px.</p></div>
         </a>
         <a href="./checker?demo=repair-target" data-kind="interaction">
           <svg viewBox="0 0 80 60" aria-hidden="true"><rect class="guide-line" x="19" y="7" width="52" height="46" rx="4"/><rect class="fault" x="19" y="20" width="52" height="20" rx="4"/><path d="M7 7h8M11 7v46M7 53h8"/></svg>
-          <div><h3>Tiny tap target</h3><p>The Rule checker link looks readable but shrinks to 20 px tall on tablets. Require a tap area at least 44 px high.</p></div>
+          <div><h3>Tiny tap target</h3><p>A navigation link shrinks to just 20 px tall on tablets.</p></div>
         </a>
         <a href="./checker?demo=repair-label" data-kind="text">
           <svg viewBox="0 0 80 60" aria-hidden="true"><rect x="6" y="12" width="49" height="36" rx="4"/><text x="14" y="38">Aa</text><path class="fault" d="M54 19h12v22H54Z"/><path class="guide-line" d="M54 6v48"/></svg>
-          <div><h3>Clipped button label</h3><p>At 1,000 px wide, increasing text from 121% to 122% makes the Verify label wider than its slot. Check that the slot grows with the label.</p></div>
+          <div><h3>Clipped button label</h3><p>Larger text cuts off the Verify label.</p></div>
         </a>
         <a href="./checker?demo=repair-figure" data-kind="layout">
           <svg viewBox="0 0 80 60" aria-hidden="true"><path d="M9 6h44v48H9z"/><path d="M16 15h55v30H16z"/><path class="fault" d="M53 15h18v30H53z"/><path d="m16 40 14-14 8 8 6-5 9 10"/></svg>
-          <div><h3>Escaping diagram</h3><p>An illustration keeps its desktop minimum width on wide phones. Check both edges against the screen to catch horizontal overflow.</p></div>
+          <div><h3>Escaping diagram</h3><p>The illustration is wider than the phone screen.</p></div>
         </a>
         <a href="./checker?demo=repair-nav" data-kind="interaction">
           <svg viewBox="0 0 80 60" aria-hidden="true"><rect x="5" y="18" width="42" height="24" rx="3"/><rect x="34" y="18" width="41" height="24" rx="3"/><path class="fault" d="M34 18h13v24H34Z"/></svg>
-          <div><h3>Colliding navigation</h3><p>A tablet style shifts one link onto the next. Check that “How it works” ends before “Rule checker” begins.</p></div>
+          <div><h3>Colliding navigation</h3><p>Both links fit below the logo on phones. On tablets, they overlap.</p></div>
         </a>
         <a href="./checker?demo=repair-copy" data-kind="text">
           <svg viewBox="0 0 80 60" aria-hidden="true"><path d="M9 9h62v31H9zM17 18h42M17 26h46M17 34h35"/><path class="fault" d="M17 42h42v4H17zM17 50h20v4H17z"/></svg>
-          <div><h3>Clipped description</h3><p>A height limit cuts off the final lines of a paragraph on small laptops. Compare the space the text needs with the space it gets.</p></div>
+          <div><h3>Clipped description</h3><p>The last lines of a paragraph disappear on small laptops.</p></div>
         </a>
         <a href="./checker?demo=repair-link" data-kind="interaction">
           <svg viewBox="0 0 80 60" aria-hidden="true"><path d="M7 11h66v38H7Z"/><path d="M15 19h39M15 25h30"/><rect class="guide-line" x="15" y="32" width="29" height="10"/><path class="fault" d="m52 32 10 10m0-10-10 10"/></svg>
-          <div><h3>Missing link</h3><p>On short landscape screens, “Follow a rule” disappears entirely. Check that the link stays rendered even when the height drops to 600 px.</p></div>
+          <div><h3>Missing link</h3><p>A link disappears in landscape mode.</p></div>
         </a>
         <a href="./checker?demo=repair-padding" data-kind="layout">
           <svg viewBox="0 0 80 60" aria-hidden="true"><path d="M7 13h66v34H7z"/><path class="fault" d="M7 13h8v34H7z"/><path d="M15 25h47M15 34h30"/><path class="guide-line" d="M28 6v48"/></svg>
-          <div><h3>Cramped equation</h3><p>A responsive style leaves just 4 px between the formula strip’s edge and its content. Require at least 16 px of left padding.</p></div>
+          <div><h3>Cramped equation</h3><p>An equation sits too close to the left edge.</p></div>
         </a>
         <a href="./checker?demo=repair-mark" data-kind="layout">
           <svg viewBox="0 0 80 60" aria-hidden="true"><rect x="17" y="7" width="46" height="46" rx="4"/><path class="fault" d="m38 20 24-3 3 24-24 3Z"/><path class="guide-line" d="M40 1v58M10 30h60"/></svg>
-          <div><h3>Off-center logo</h3><p>The logo shifts 12 px to the right at small desktop widths. Check that its horizontal center matches the center of the frame.</p></div>
+          <div><h3>Off-center logo</h3><p>The orange logo shifts right inside its frame.</p></div>
         </a>
       </div>
     </section>
     <section id="method" class="method">
       <div class="wrap columns">
         <div><h2>How it works</h2>
-          <blockquote>“The footer must never cover the Verify button.”</blockquote>
-          <a class="text-link" href="./checker?demo=layout-repaired">Run this rule <span aria-hidden="true">↗</span></a>
+          <blockquote>“Action A must stay inside the diagram.”</blockquote>
+          <a class="text-link" href="./checker?demo=repair-edge">Check this rule <span aria-hidden="true">↗</span></a>
         </div>
         <ol>
-          <li><h3>Turn a sentence into a rule</h3><p>LayoutLaw matches the named elements to a measurable constraint. Here, the two rectangles can touch, but they must never overlap. You can inspect the formula before trusting the result.</p></li>
-          <li><h3>Prove where the rule fails</h3><p>LayoutLaw translates supported CSS into equations. Lean checks the math and proves that these boxes overlap at widths of 320–419 px and 640–767 px. That’s 38,710,068 combinations.</p></li>
-          <li><h3>Replay the failure and check the fix</h3><p>Chrome catches the overlap on 19 of 62 presets. At 390 × 844 px, the footer covers 24 px of the button. Apply the repair and Lean proves separation across the full model.</p></li>
+          <li><h3>Choose a rule</h3><p>Start with a demo or sign in to write your own. LayoutLaw turns the rule into a comparison between elements on the page.</p></li>
+          <li><h3>Find the gap between presets</h3><p>All 62 screen presets pass. The Lean proof finds five widths they miss, from 913 to 917 px. At 915 px, the browser shows the button sticking out by 25 px.</p></li>
+          <li><h3>Check the fix</h3><p>Remove the offset and check again. The proof covers every size in the demo’s CSS model. For other rules, Bug Hunter shows when it only checked sample screens.</p></li>
         </ol>
       </div>
     </section>
     <section class="integration">
       <div class="wrap columns">
-        <div><h2>Keep the fix working.</h2><p>A rule can become a regression test that runs each time the layout changes.</p>
-          <a class="button" href="./guide">Set up regression tests <span aria-hidden="true">↗</span></a>
-        </div>
+        <h2>Keep the fix working.</h2>
         <div>
-          <h3>Save rules to your account</h3><p>Keep the exact check and its CSS variant. Rerun your saved tests together and see when each one last passed or failed.</p>
-          <h3>Check another repo</h3><p>Commit rules alongside your positioning CSS. Run the verifier in CI to catch a covered checkout button or a shrinking tap target.</p>
-          <h3>Let your AI agent check its work</h3><p>An agent can write a rule, run the verifier and use a failing screen size to guide the next edit.</p>
+          <p>Save a rule as a test, reuse <a href="./guide#standards">your design standards</a> across projects or give a <a href="./guide#agents">coding agent</a> read-only access to your checks.</p>
+          <a class="button" href="./guide">Set up tests in your repo <span aria-hidden="true">↗</span></a>
         </div>
       </div>
+    </section>
+    <section class="wrap pricing" id="pricing" aria-labelledby="pricing-title">
+      <h2 id="pricing-title">Pricing</h2>
+      <p class="lead">LayoutLaw is free today. Paid plans will add more AI requests and a shared workspace for teams.</p>
+      <div class="plans">
+        <article class="plan available">
+          <h3>Free <span>Available now</span></h3>
+          <p class="price">€0 <small>per month</small></p>
+          <ul>
+            <li>All 10 demos and downloadable proofs</li>
+            <li>Custom AI rules from a shared allowance</li>
+            <li>Save tests and reuse your design standards</li>
+          </ul>
+          <a class="button" href="./checker">Try Bug Hunter <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="plan">
+          <h3>Pro <span>Planned</span></h3>
+          <p class="price">€12 <small>per month</small></p>
+          <ul>
+            <li>Everything in Free</li>
+            <li>One developer</li>
+            <li>250 AI rule requests per month reserved for you</li>
+          </ul>
+        </article>
+        <article class="plan">
+          <h3>Team <span>Planned</span></h3>
+          <p class="price">€39 <small>per month</small></p>
+          <ul>
+            <li>Up to 5 developers for one price</li>
+            <li>1,000 AI rule requests per month shared across the team</li>
+            <li>One workspace for shared tests and design standards</li>
+          </ul>
+        </article>
+      </div>
+      <p class="usage">Writing a new rule in plain language uses an AI request. Running demos, applying fixes and rerunning saved tests are free.</p>
     </section>
     <section class="wrap columns faq" id="faq">
       <h2>Questions</h2>
       <div>
-        <details open><summary>What does a proof cover?</summary><p>Each demo models whole-pixel widths from 320 to 3,840, heights from 480 to 2,160 and root font scales from 100% to 200% in one-percent steps. That makes 3,521 × 1,681 × 101 combinations. The proof depends on the CSS model and the assumptions listed in the proof inspector.</p></details>
+        <details><summary>What does a proof cover?</summary><p>Each demo models whole-pixel widths from 320 to 3,840, heights from 480 to 2,160 and root font scales from 100% to 200% in one-percent steps. That makes 597,798,901 combinations. The proof depends on the CSS model and the assumptions listed in the proof inspector.</p></details>
         <details><summary>Why use Chrome as well as Lean?</summary><p>Lean checks the mathematical rule. Chrome renders the page at selected sizes so you can compare real measurements with the model. If the presets miss a failing interval, LayoutLaw renders an extra example inside it.</p></details>
-        <details><summary>Can I write my own rule?</summary><p>Yes. In the <a href="./checker">checker</a>, sign in and describe a relationship between elements on the <a href="./demo">demo page</a>. Try “Keep 8 px between the heading and description.” If only measured sizes are supported, the result says so. Passing those samples leaves other sizes open.</p></details>
+        <details><summary>Can I write my own rule?</summary><p>Yes. In <a href="./checker">Bug Hunter</a>, sign in and describe a relationship between elements on the <a href="./demo">demo page</a>. Try “Keep 8 px between the heading and description.” If only measured sizes are supported, the result says so. Passing those samples leaves other sizes open.</p></details>
+        <details><summary>Can LayoutLaw remember my preferences?</summary><p>Yes. Tell Bug Hunter “I prefer the Verify button to be at least 48 px tall.” Later, ask it to use your preferred minimum height. Coere keeps preferences with your account. You can <a href="./guide#memory">clear memory</a> and keep your saved tests.</p></details>
         <details><summary>Do I need a Codex account?</summary><p>The online demos compare live browser measurements with proofs verified by Lean before deployment. Online custom rules use LayoutLaw’s OpenAI API allowance after GitHub sign-in. The local checker uses your signed-in Codex CLI. You can run a demo, try a repair and download the proof without a Codex request.</p></details>
-        <details><summary>Can I test my own website?</summary><p>The interactive hunt uses a built-in page. The local project also includes a <a href="./checkout.html">checkout example</a> and a <a href="./guide#repo">repository guide</a> for connecting an owned page and its positioning stylesheet. That integration currently supports a narrower set of two-element checks.</p></details>
+        <details><summary>Can I test my own website?</summary><p>Bug Hunter uses a built-in page. The local project also includes a <a href="./checkout.html">checkout example</a> and a <a href="./guide#repo">repository guide</a> for connecting an owned page and its positioning stylesheet. The CLI supports declared component sizes and two-element positioning checks.</p></details>
       </div>
     </section>
     <section class="wrap finale">
       <h2>Can you catch all ten?</h2>
-      <a class="button" href="./checker">Start the layout hunt <span aria-hidden="true">↗</span></a>
+      <a class="button" href="./checker">Open Bug Hunter <span aria-hidden="true">↗</span></a>
     </section>
   </main>
-  <footer class="wrap"><a class="wordmark" href="#top"><i aria-hidden="true"></i>LayoutLaw</a><span>Zero To Demo · Hasselt</span><a href="#top">Back to top ↑</a></footer>
+  <footer class="wrap"><a class="wordmark" href="#top"><i aria-hidden="true"></i>LayoutLaw</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><span>Zero To Demo · Hasselt</span><a href="#top">Back to top ↑</a></footer>
 </body>
 </html>

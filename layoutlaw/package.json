@@ -4,7 +4,8 @@
   "scripts": {
     "build": "node build-demo.mjs",
     "start": "node server.mjs",
-    "test": "node --test check.test.mjs coere.test.mjs regression.test.mjs supabase.test.mjs hosted-rules.test.mjs",
+    "test": "node --test check.test.mjs coere.test.mjs regression.test.mjs supabase.test.mjs hosted-rules.test.mjs standards.test.mjs",
+    "agent:demo": "node agent.mjs check examples/agent/bindings.json --profile examples/agent/layoutlaw.profile.json",
     "coere:check": "node scripts/coere-check.mjs",
     "verify": "node verify-rules.mjs examples/store/layoutlaw.json",
     "proofs": "npm run build && node scripts/hosted-proofs.mjs",

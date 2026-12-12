@@ -47,12 +47,11 @@ async function showSessions(profile) {
 
 export function focusAccountSection(section) {
   const target = $(section);
+  target.open = true;
   if (section === 'memory') {
     target.tabIndex = -1;
     target.setAttribute('aria-label','Coere memory');
     target.hidden = false;
-    const examples = $('memoryExamples');
-    if (examples) examples.open = true;
   }
   target.focus({preventScroll:true});
   target.scrollIntoView({block:'center'});
@@ -87,6 +86,7 @@ export function displayAccount(profile,{signIn,busy=()=>false}={}) {
         <details id="otherDevices" hidden><summary id="otherSummary">Other sessions</summary><ul id="otherLogins"></ul></details>
       </div>
       <div class="account-info">
+        <a id="openStandards" href="./checker#standards">Design standards &amp; agents <span aria-hidden="true">↗</span></a>
         <a id="openTests" href="./checker#library">My saved tests <span aria-hidden="true">↗</span></a>
         <div id="dataScope"></div>
       </div>
@@ -98,6 +98,14 @@ export function displayAccount(profile,{signIn,busy=()=>false}={}) {
       <div role="alert" id="signOutError"></div>
     </section>`;
   const toggle = $('accountToggle');
+  $('openStandards').hidden = !profile.hosted;
+  if ($('personal')) $('openStandards').onclick = event=>{
+    event.preventDefault();
+    close();
+    $('personal').open = true;
+    $('personal').querySelector('summary').focus();
+    $('personal').scrollIntoView({block:'start'});
+  };
   const panel = $('accountPanel');
   toggle.querySelector('.account-avatar').textContent = Array.from(profile.name)[0]?.toUpperCase();
   toggle.querySelector('strong').textContent = name;

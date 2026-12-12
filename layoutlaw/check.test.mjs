@@ -86,7 +86,7 @@ test('missing positioning parents yield an inconclusive model', async () => {
 });
 
 import { compile } from './public/constraints.mjs';
-import { challenges, settings } from './public/puzzle.mjs';
+import { challenges, navigation, settings } from './public/puzzle.mjs';
 import { proveSamples } from './samples.mjs';
 
 test('Codex expressions can combine measurements without accepting arbitrary code', () => {
@@ -122,6 +122,37 @@ test('all hint predicates compile into complete Lean measurement certificates', 
 });
 
 import { proveRange } from './ranges.mjs';
+test('navigation requires both links on phones and rejects overlap at every width', async () => {
+  const rule = compile(navigation.tokens);
+  const screen = (width, how, checker, gap) => ({
+    width,height:844,scale:100,
+    values:{
+      'viewport.width':width*64, 'how.visible':Number(how)*64, 'checker.visible':Number(checker)*64,
+      'how.right':how ? (200-gap)*64 : 0, 'checker.left':checker ? 200*64 : 0,
+    },
+  });
+  const rows = [
+    screen(390,false,true,0), screen(430,false,true,0), screen(431,false,true,0),
+    screen(390,false,false,0), screen(430,true,true,-1), screen(430,true,true,0),
+    screen(431,true,true,12), screen(768,true,true,-18), screen(849,true,true,-18),
+    screen(850,true,true,24), screen(1440,true,false,0),
+    screen(320,true,true,12), screen(390,true,true,12), screen(390,true,false,0),
+  ];
+  assert.deepEqual(rows.map(row=>rule.evaluate(row.values)),
+    [false,false,false,false,false,true,true,false,false,true,false,true,true,false]);
+  const measured = await proveSamples(navigation.tokens,rows);
+  assert.ok(measured.ok,measured.detail);
+  assert.deepEqual(measured.failures,[0,1,2,3,4,7,8,10,13]);
+
+  const widths = [390,430,431,767,768,849,850].map(width=>({width,height:844,scale:100}));
+  const original = await proveRange(navigation.tokens,[],widths,[4,5]);
+  assert.deepEqual(original?.bands,[{min:768,max:849,low:480,high:2160,minScale:100}]);
+  assert.deepEqual((await proveRange(navigation.tokens,[navigation.key],widths,[]))?.bands,[]);
+  assert.equal(await proveRange(navigation.tokens,[],widths,[2,4,5]),null);
+  const legacy = await proveRange(['how','checker','leftOf'],[],widths,[4,5]);
+  assert.deepEqual(legacy?.bands,original.bands);
+});
+
 test('the model classifies both failing width bands, including boundaries', async () => {
   const result = await verify(false,projectCSS);
   assert.deepEqual(result.bands,[{min:320,max:419},{min:640,max:767}]);

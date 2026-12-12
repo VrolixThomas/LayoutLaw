@@ -1,6 +1,14 @@
 import { presets, samples } from './model.mjs';
 import { targets } from './constraints.mjs';
 
+export const navigation = {
+  key:'repair-nav', title:'Colliding navigation',
+  hint:'Compare the gap between the two links on a phone and a tablet.',
+  rule:'Keep both links visible at every width. “How it works” must stay left of “Rule checker” without overlapping.',
+  tokens:['how','shown','checker','shown','and','how','checker','leftOf','and'],
+  fix:'Remove the horizontal offset from How it works.',
+};
+
 export const challenges = [
   {
     key:'layout-repaired', title:'Covered action',
@@ -37,13 +45,7 @@ export const challenges = [
     tokens:['follow','shown'],
     fix:'Keep the link rendered on short screens.',
   },
-  {
-    key:'repair-nav', title:'Colliding navigation',
-    hint:'Watch the spacing between the two navigation links on a tablet.',
-    rule:'How it works must end before the Rule checker link starts.',
-    tokens:['how','checker','leftOf'],
-    fix:'Remove the horizontal offset from How it works.',
-  },
+  navigation,
   {
     key:'repair-padding', title:'Cramped equation',
     hint:'Check the left inset on the equation strip just above phone widths.',

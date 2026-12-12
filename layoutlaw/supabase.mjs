@@ -126,7 +126,7 @@ export async function cloudMemory(session) {
     id = await read();
   }
   if (!id) throw Error('Memory profile unavailable.');
-  return {id,clear:()=>call(path+'&memory_id=eq.'+id,{token,method:'DELETE'})};
+  return {id,current:async()=>await read() === id,clear:()=>call(path+'&memory_id=eq.'+id,{token,method:'DELETE'})};
 }
 
 export async function cloudLibrary(req,res,data) {
@@ -174,4 +174,11 @@ export async function cloudLibrary(req,res,data) {
 
 export function reserveTranslation(session) {
   return call('/rest/v1/rpc/layoutlaw_reserve_translation',{token:session.token,body:{}});
+}
+
+export function profileOperation(session,id,operation,payload) {
+  return call('/rest/v1/rpc/layoutlaw_preferences',{token:session.token,body:{profile:id,operation,payload}});
+}
+export function lookupAgent(grant_hash) {
+  return call('/rest/v1/rpc/layoutlaw_agent_context',{body:{grant_hash}});
 }

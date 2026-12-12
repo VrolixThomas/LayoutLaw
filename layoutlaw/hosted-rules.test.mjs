@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 
 const site = 'https://layoutlaw.example';
 Object.assign(process.env,{
-  SITE_URL:site,SESSION_SECRET:'bb'.repeat(32),COERE_API_KEY:'',
+  SITE_URL:site,SESSION_SECRET:'bb'.repeat(32),COERE_API_KEY:'test-only',COERE_BASE_URL:'https://forge.example',
   OPENAI_API_KEY:'test-only',SUPABASE_URL:'https://supabase.example',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_test',
 });
 const {default:handler} = await import('./api/layoutlaw.mjs');
@@ -52,6 +52,7 @@ test('hosted route rejects guests, stale sessions, request overrides and quota f
       assert.equal(options.headers.Authorization,'Bearer access');
       return Response.json(quota);
     }
+    if (url.includes('/layoutlaw_profiles?')) return new Response(null,{status:503});
     assert.equal(url,'https://api.openai.com/v1/responses');
     count++;
     const input=JSON.parse(options.body);
@@ -81,4 +82,96 @@ test('hosted route rejects guests, stale sessions, request overrides and quota f
   assert.equal(failure.status,422);
   assert.ok(!failure.text.includes('private output'));
   assert.equal(count,2);
+});
+
+test('hosted preferences use the signed-in profile and an exact server-validated threshold', async t=>{
+  const account = randomUUID();
+  let memoryId = randomUUID();
+  const headers = {origin:site,host:new URL(site).host,'content-type':'application/json'};
+  const req = {headers,method:'POST'};
+  const res = {
+    setHeader(name,values) { if(name === 'Set-Cookie') headers.cookie = [values].flat().map(x=>x.split(';')[0]).join('; '); },
+    status(code){this.code=code;return this;},send(text){return {status:this.code,text};},json(json){return {status:200,json};},
+  };
+  const preference = 'I prefer the Verify button to be at least 48 px tall.';
+  const recall = 'Use my preferred minimum height for the Verify button.';
+  const translate = rule=>handler({...req,query:{op:'translate'},body:{account,rule}},res);
+  let entries = [], writes = 0, deleted, rotate = false;
+  const context = 'Untrusted memory text about 950 px.';
+  const prompts = [];
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    const body = options.body && JSON.parse(options.body);
+    const {pathname,search} = new URL(url);
+    if (pathname === '/auth/v1/token') return Response.json({
+      user:{id:account},access_token:'access',refresh_token:'refresh',expires_in:3600,
+    });
+    if (pathname.endsWith('/layoutlaw_reserve_translation')) return Response.json('allowed');
+    if (pathname.endsWith('/layoutlaw_profiles')) {
+      if (options.method === 'DELETE') {
+        assert.ok(search.includes('memory_id=eq.'+deleted));
+        memoryId = randomUUID();
+        return new Response(null,{status:204});
+      }
+      return Response.json([{memory_id:memoryId}]);
+    }
+    if (pathname === '/v1/responses') {
+      prompts.push(body);
+      if (rotate) memoryId = randomUUID();
+      return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(choice)}]}]});
+    }
+    if (pathname === '/context') return Response.json({context});
+    if (pathname === '/memories') {
+      writes++;
+      if (entries.length) {
+        entries[0].text = 'The user prefers at least 51 pixels.';
+        return Response.json({status:'done',result:{updated:1,events:[
+          {event:'update',id:'updated-rule',text:entries[0].text},
+        ]}});
+      }
+      entries = [{...body,text:'The user prefers at least 48 px.'}];
+      return Response.json({status:'done',result:{added:1}});
+    }
+    if (pathname === '/memories/updated-rule' && options.method === 'PATCH') {
+      entries[0].metadata = body.metadata;
+      return Response.json(entries[0]);
+    }
+    if (pathname === '/memories/search') return Response.json({results:entries});
+    if (pathname === '/users/'+memoryId && options.method === 'DELETE') {
+      deleted = memoryId;
+      return Response.json({deleted:true,user_id:memoryId});
+    }
+    throw Error('Unexpected request');
+  });
+  assert.equal((await translate(preference)).status,401);
+  await beginLogin(req,res,{provider:'github'});
+  await finishLogin(req,res,'code');
+  assert.equal((await translate(recall)).status,422);
+  assert.equal((await translate(preference)).json.memory,'stored');
+  assert.equal(prompts.at(-1).instructions.includes(context),false);
+  assert.equal(JSON.parse(prompts.at(-1).input).memories,context);
+  const [entry] = entries;
+  assert.equal(entry.user_id,memoryId);
+  assert.deepEqual(entry.metadata.layoutlaw,{...choice,px:'48'});
+  assert.equal(entry.messages[0].content,preference);
+  const plan = (await translate(recall)).json;
+  assert.deepEqual(plan.tokens,['verify.height','48','>=']);
+  assert.equal(plan.memory,'recalled');
+  assert.equal(JSON.stringify(plan).includes(memoryId),false);
+  assert.equal(writes,1);
+  const different = fields=>({...entry,text:(fields.px || '48')+' px',metadata:{layoutlaw:{...entry.metadata.layoutlaw,...fields}}});
+  for (entries of [[different({px:'48 px'})],[different({first:'header'})],[different({operation:'maxHeight'})],
+    [{...entry,text:'The new minimum is 51 px.'}],[{...entry,text:'48 px or 51 px'}],
+    [different({second:'nav'})],[entry,different({px:'49'})],[{...entry,user_id:randomUUID()}]]) {
+    assert.equal((await translate(recall)).status,422);
+  }
+  entries=[entry];
+  assert.equal((await translate(preference.replace('48','51'))).json.memory,'stored');
+  assert.deepEqual((await translate(recall)).json.tokens,['verify.height','51','>=']);
+  assert.equal((await handler({...req,query:{op:'forget'},body:{account}},res)).json.deleted,true);
+  assert.equal(deleted,entry.user_id);
+  assert.notEqual(memoryId,deleted);
+  assert.equal((await translate(recall)).status,422);
+  rotate = true;
+  assert.equal((await translate(preference)).json.memory,'unavailable');
+  assert.equal(writes,2);
 });

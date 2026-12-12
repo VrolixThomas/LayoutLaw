@@ -15,7 +15,7 @@ $('fix').onclick = () => {
   $('fix').textContent = fixed ? 'Undo fix' : 'Preview fix';
   $('instruction').textContent = fixed
     ? 'Removing the offset keeps the button inside its frame at every width shown.'
-    : 'The button slips out of its frame only at widths of 913–917 px.';
+    : 'Try 913–917 px. These are the only five widths where the button sticks out.';
   draw();
 };
 draw();
@@ -27,7 +27,7 @@ for (const filter of filters) {
     const group = filter.dataset.group;
     for (const button of filters) button.setAttribute('aria-pressed',String(filter === button));
     for (const link of scenarios) link.hidden = group !== 'all' && link.dataset.kind !== group;
-    $('count').textContent = [...scenarios].filter(link => !link.hidden).length + ' scenarios';
+    $('count').textContent = [...scenarios].filter(link => !link.hidden).length + ' bugs';
   };
 }
 document.querySelector('.filters').hidden = false;

@@ -39,3 +39,11 @@ The config file declares the production site URL, the exact production callback 
 Signing in to GitHub for the Supabase repository connection is separate from offering GitHub as a sign-in provider to LayoutLaw users. The latter requires a GitHub OAuth app with a callback of `https://<project-ref>.supabase.co/auth/v1/callback`. Keep the OAuth client secret in Supabase Auth or the deployment secret store.
 
 After creating the OAuth app, run `./scripts/setup-github-auth`. It prompts for the client ID and reads the secret without echoing it. For automated setup supply `SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET` from the deployment secret store. This step only enables the GitHub provider on the selected project. The Vercel app uses GitHub only. The local app also supports email links, subject to Supabase SMTP configuration.
+
+## Standards and agent grants
+
+The standards migration adds account settings, opt-in failure counts and one expiring agent grant to the memory profile. The authenticated RPC binds all writes to the caller’s profile. The public agent lookup returns a restricted projection only when given a valid grant digest. Profile deletion removes the grant. Run the transaction test after migrations.
+
+```sh
+./scripts/supabase db query --remote --file supabase/tests/standards.sql --yes
+```

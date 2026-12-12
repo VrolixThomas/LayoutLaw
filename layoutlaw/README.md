@@ -36,11 +36,31 @@ node ../zerotodemo/layoutlaw/verify-rules.mjs ./layoutlaw.json
 
 JSON on stdout includes each rule’s status and any failing screen. Exit 0 means every check proved, 1 means a counterexample, and 2 means invalid input or an inconclusive check. Exit 2 takes precedence. The CLI reads trusted local CSS files and does not render a browser or transmit test data. CI should separately exercise the application to detect changes outside that CSS model.
 
+## Personal standards and agent verification
+
+Use a Supabase account and apply the standards migration. In [My design standards](https://layoutlaw.vercel.app/checker#standards), enter “16px padding, 48px touch targets and a maximum content width of 1200px.” Review the four optional fields, save, then check “Check this website against my usual design standards.” Each row opens the regular checker, including proof scope and test saving.
+
+Optional learning tracks failed browser runs by standard or recognized demo category. Two failures trigger a recommendation, including repeated runs of the same page. Repair toggles are excluded. Saving standards and promoting a recurring issue can each use one shared translation slot and one Coere write. Supabase keeps the exact standards and counters if Forge is unavailable. Coere imports check the 50 newest memories for matching text and typed metadata. Forgetting the profile removes its counts, standards and agent grant. Downloaded copies and separate saved tests remain.
+
+Run the included agent example from the repo root.
+
+```sh
+npm --prefix layoutlaw run agent:demo
+node layoutlaw/agent.mjs context --profile layoutlaw/examples/agent/layoutlaw.profile.json
+node layoutlaw/agent.mjs plan layoutlaw/examples/agent/bindings.json --profile layoutlaw/examples/agent/layoutlaw.profile.json
+```
+
+For live use, issue a read-only key under **Connect a coding agent**. Inject it as `LAYOUTLAW_AGENT_KEY` through the agent environment and omit `--profile FILE`. Only the LayoutLaw production origin receives the key. GET `/agent/context` returns the account standards and active recurring suggestions. Keys expire after 30 days and can be replaced or revoked. The CLI keeps CSS local. Project-specific suggestions require mapping to the target UI.
+
+Copy [the bindings](examples/agent/bindings.json) to your project, point to the dedicated CSS and include any extra rules. See the [agent instructions](public/agent-instructions.md). Run `node layoutlaw/agent.mjs check path/to/bindings.json --save` to create a new passing layoutlaw.json alongside it. The CLI refuses to overwrite an existing suite. Run `verify-rules.mjs` on this frozen suite in CI. The model checks whole-pixel declarations in simple, distinct component selectors with min/max-width media queries, or two-box positioning CSS for the gap. It assumes the declarations determine size without browser overrides. Unsupported input exits 2.
+
 ## Coere Forge memory
 
 Use Node 22. For local setup, put `COERE_API_KEY` in the ignored `layoutlaw/.env`. A server environment variable takes precedence. Restart the Node server after changing the key. Without a key, free-form checks still work without memory.
 
-When enabled, each custom translation asks Forge for context using the current rule before calling the language model. The SDK allows five seconds for lookup. After a successful turn the server submits the rule and structured reply in the background. New memories can take several seconds to appear. Prepared rules, browser measurements, Lean proofs and repair rechecks do not call Forge.
+With memory enabled, the server requests relevant context for custom rules. On Vercel it awaits the Forge job acknowledgement before responding. The local Codex server submits in the background. Rule evaluation, including saved tests, works independently of Forge. Opt-in learning can separately report a recurring failure.
+
+For a hosted demo, sign in, open **Try a remembered preference** and check “I prefer the Verify button to be at least 48 px tall.” The server waits up to 12 seconds for Forge to extract the preference. Try “Use my preferred minimum height for the Verify button.” OpenAI identifies the operation and targets. The server searches the current Coere profile for a single matching pixel value using validated metadata from explicit preferences. Missing or conflicting values require an explicit number. Older memories without metadata can still supply context for ordinary translations. A normal successful translation costs up to two Forge credits. A recall uses one search and skips the write.
 
 On the local server, a persistent HTTP-only cookie identifies a signed-out browser. The hosted checker requires sign-in for custom rules. A signed-in account has its own separate Coere UUID. Supabase stores the account memory ID when configured. The server stores local accounts and guest profile data in `layoutlaw/.profiles/`. Only the memory UUID identifies the user to Forge. Keep this directory private and persistent. Set `LAYOUTLAW_PROFILE_DIR` to change it. Another browser on this server can sign into the same local account using its key.
 

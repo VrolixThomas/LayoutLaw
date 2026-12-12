@@ -1,17 +1,15 @@
+import { connectMemory } from './memory.mjs';
 import { connectLibrary } from './library.mjs';
+import { connectStandards } from './personal.mjs';
 import { compile, targets } from './constraints.mjs';
-import { apply, challenges, devices, read, scanPeers, settingKey, settings } from './puzzle.mjs';
+import { apply, challenges, devices, navigation, read, scanPeers, settingKey, settings } from './puzzle.mjs';
 import { dependencies, selectorHints } from './resolve.mjs';
 import { model, disjoint, coverage, inBand, replayFor } from './model.mjs';
 
 const $ = id => document.getElementById(id);
 const online = document.documentElement.hasAttribute('data-hosted');
-let published;
-if (online) {
-  $('rule').placeholder = 'Select one of the ten demo rules above…';
-  $('rule').readOnly = true;
-  $('connection').textContent = 'Demo mode';
-}
+let published, memoryPanel;
+if (online) $('connection').textContent = 'Demo mode';
 const preview = $('preview');
 let storage = 'layoutlaw.hunt.1';
 const saved = new Map();
@@ -19,7 +17,7 @@ const repairs = new Set();
 let current = devices[0];
 let report;
 let clueIndex = -1;
-let chosenHint;
+let selectedDemo;
 let pending;
 let working = false;
 let showEdges = false;
@@ -29,6 +27,11 @@ function loadProgress() {
     const data = JSON.parse(localStorage.getItem(storage) || '[]');
     for (const [key, record] of data) {
       if (!challenges.some(c => c.key === key)) continue;
+      // Refresh old built-in findings without rewriting users' saved tests.
+      if (key === navigation.key && record.plan.engine === 'Demo rule') {
+        record.text = record.plan.summary = navigation.rule;
+        record.plan.tokens = navigation.tokens;
+      }
       compile(record.plan.tokens);
       saved.set(key, record);
       if (record.fixed) repairs.add(key);
@@ -42,8 +45,8 @@ function progress() {
   $('repaired').textContent = repairs.size + ' repaired';
   $('goal').textContent = saved.size === challenges.length
     ? (repairs.size === saved.size ? 'Hunt complete. Every hidden flaw has a checked repair.' : 'All ten found. Reopen a finding to check its repair.')
-    : online && !ai ? 'Try any demo. Sign in with GitHub to write your own rule.'
-    : 'Find ten flaws in one responsive page. Try a demo or write your own rule.';
+    : 'Choose a rule and check it against the demo page.';
+  $('finds').hidden = !saved.size;
   $('meter').replaceChildren();
   $('list').replaceChildren();
   const order = [...saved.keys(), ...challenges.filter(c => !saved.has(c.key)).map(c => c.key)];
@@ -62,16 +65,10 @@ function progress() {
     button.onclick = () => {
       if (working) return;
       const record = saved.get(key);
-      $('rule').value = record.text;
-      chosenHint = null;
-      run(record.plan, key);
+      selectText(record.text);
+      run(record.plan, key, repairs.has(key));
     };
     $('list').append(button);
-  }
-  if (!saved.size) {
-    const empty = document.createElement('p');
-    empty.textContent = 'Confirmed flaws appear here. Each one counts once.';
-    $('list').append(empty);
   }
 }
 
@@ -86,9 +83,7 @@ function hint() {
   $('clueText').textContent = clue.hint;
   $('clue').hidden = false;
   $('useHint').onclick = () => {
-    chosenHint = clue;
-    $('rule').value = clue.rule;
-    resetReport();
+    selectDemo(clue);
     $('clue').hidden = true;
     $('check').focus();
   };
@@ -102,13 +97,55 @@ $('hint').onclick = () => {
 for (const challenge of challenges) {
   $('demos').add(new Option(challenge.title,challenge.key));
 }
-$('demos').onchange = () => {
-  const challenge = challenges.find(c => c.key === $('demos').value);
-  if (!challenge || working) return;
-  $('demos').value = '';
-  chosenHint = challenge;
-  $('rule').value = challenge.rule;
-  run(undefined,repairs.has(challenge.key) ? challenge.key : undefined);
+
+// Keep the custom draft separate so a demo never submits it to the AI.
+function selectDemo(demo) {
+  selectedDemo = demo;
+  $('demoMode').setAttribute('aria-pressed',String(Boolean(demo)));
+  $('customMode').setAttribute('aria-pressed',String(!demo));
+  $('demoInput').hidden = !demo;
+  $('customInput').hidden = Boolean(demo);
+  $('rule').disabled = Boolean(demo);
+  $('rule').readOnly = online && !ai;
+  $('clue').hidden = true;
+  if (demo) {
+    $('demos').value = demo.key;
+    $('demoRule').textContent = demo.rule;
+  }
+  resetReport();
+}
+
+function selectText(text) {
+  const match = challenges.find(c => c.rule === text);
+  selectDemo(match);
+  if (!match) $('rule').value = text;
+}
+
+function nextDemo() {
+  return challenges.find(c => !saved.has(c.key));
+}
+
+function checkDemo() {
+  // Always keep a saved repair active until the user chooses Undo.
+  if (repairs.has(selectedDemo.key)) return run(undefined,selectedDemo.key,true);
+  return run();
+}
+
+$('demos').onchange = () => selectDemo(challenges.find(c => c.key === $('demos').value));
+$('demoMode').onclick = () => { if (!selectedDemo) $('demos').onchange(); };
+$('customMode').onclick = () => {
+  if (online && !ai) {
+    if (!account) $('accounts').showModal();
+    else $('status').textContent = 'Custom rules are unavailable. Choose a demo rule to continue.';
+    return;
+  }
+  if (selectedDemo) selectDemo(null);
+  $('rule').focus();
+};
+$('nextBug').onclick = () => {
+  if (working) return;
+  selectDemo(nextDemo());
+  checkDemo();
 };
 for (const d of devices) $('device').add(new Option(d.label,settingKey(d)));
 $('device').add(new Option('Custom','custom'));
@@ -134,12 +171,13 @@ function paint() {
   if (!doc?.body || !doc.querySelector('.verify')) return;
   doc.defaultView.scrollTo({top:0,left:0,behavior:'instant'});
   apply(preview,current,report?.variant || repairs);
+  memoryPanel?.measure(doc,current);
   fit();
   doc.querySelectorAll('.law-outline').forEach(el => el.classList.remove('law-outline'));
   $('marks').disabled = !report;
   $('marks').textContent = showEdges ? 'Hide edges' : 'Show edges';
   $('marks').setAttribute('aria-pressed',String(showEdges));
-  $('walk').hidden = !report?.failures.length;
+  $('walk').hidden = !(report?.failures.length > 1);
   $('position').textContent = 'Explore screen sizes';
   if (!report) return;
   if (showEdges) {
@@ -161,15 +199,26 @@ function paint() {
   const hits = peers ? peers.filter(peer => peer.gap < 0) : [];
   if (showEdges) hits.forEach(peer => peer.node.classList.add('law-outline'));
   const index = report.failures.findIndex(s => settingKey(s) === settingKey(current));
-  const result = report.rule.evaluate(live) ? 'Holds here' : 'Fails here';
-  $('position').textContent = index < 0 ? result : result + ' · ' + (index + 1) + ' of ' + report.failures.length;
+  const holds = report.rule.evaluate(live);
+  $('fact').classList.toggle('holds',holds);
+  const result = holds ? 'Passes here' : 'Fails here';
+  $('position').textContent = index < 0 || report.failures.length === 1 ? result : result + ' · ' + (index + 1) + ' of ' + report.failures.length;
   $('fact').textContent = peers
     ? peers.length + ' visible peers checked · ' + (hits.length ? 'Intersects ' + hits.map(p => p.name).join(', ') : 'No intersections')
     : describe(live);
   $('values').textContent = current.width + ' × ' + current.height + ' · ' + current.scale + '% root font\n' +
-    Object.entries(live).map(([field,value]) => field + ' = ' + value/64).join('\n');
+    Object.entries(live).map(([field,value]) => {
+      if (field.endsWith('.visible')) return field + ' = ' + (value ? 'yes' : 'no');
+      if (field === 'how.right' && live['how.visible'] === 0) return 'how.right = not rendered';
+      return field + ' = ' + value/64;
+    }).join('\n');
 }
 function describe(values) {
+  if (report.navigation) {
+    if (!values['checker.visible']) return 'Rule checker must be visible at every width.';
+    if (!values['how.visible']) return 'How it works must be visible at every width.';
+    return horizontalGap(values,'how','checker');
+  }
   if (report.model) {
     const diff = (values['footer.top'] - values['verify.bottom'])/64;
     return Math.abs(diff) + (diff < 0 ? ' px overlap' : ' px clearance') + ' at ' + current.width + ' × ' + current.height;
@@ -177,10 +226,31 @@ function describe(values) {
   const [a,b,op] = report.plan.tokens;
   if (op === 'insideX' && report.plan.tokens.length === 3) {
     const gap = Math.min(values[a+'.left']-values[b+'.left'],values[b+'.right']-values[a+'.right'])/64;
-    return Math.abs(gap) + (gap < 0 ? ' px outside' : ' px inside') + ' the nearest edge at ' + current.width + ' px wide';
+    return Math.abs(gap) + (gap < 0 ? ' px outside' : ' px inside') + ' at ' + current.width + ' px wide';
+  }
+  const px = key => Math.round(values[key] / 64 * 100) / 100;
+  const here = ' at ' + current.width + ' × ' + current.height;
+  if (report.plan.tokens.length === 2 && b === 'shown') return (values[a+'.visible'] ? 'Visible' : 'Hidden') + here;
+  if (report.plan.tokens.length === 2 && b === 'fits') {
+    const clipped = Math.max(px(a+'.scrollHeight')-px(a+'.clientHeight'),px(a+'.scrollWidth')-px(a+'.clientWidth'));
+    return (clipped > 0 ? clipped+' px clipped' : 'Content fits') + here;
+  }
+  if (report.plan.tokens.length === 3) {
+    if (op === 'leftOf') return horizontalGap(values,a,b);
+    if (op === 'centeredX') {
+      const offset = (values[a+'.left']+values[a+'.right']-values[b+'.left']-values[b+'.right'])/128;
+      return (offset ? Math.abs(offset)+' px '+(offset > 0 ? 'right' : 'left')+' of center' : 'Centered')+here;
+    }
+    if (a === 'verifyLabel.width' && b === 'labelSlot.width') return 'Label '+px(a)+' px · Available space '+px(b)+' px';
+    if (a === 'checker.height') return 'Link height '+px(a)+' px'+here;
+    if (a === 'formula.paddingLeft') return 'Left padding '+px(a)+' px'+here;
   }
   const format = ([field,value]) => field + ' ' + value/64;
   return Object.entries(values).slice(0,6).map(format).join(' · ');
+}
+function horizontalGap(values,a,b) {
+  const gap = (values[b+'.left']-values[a+'.right'])/64;
+  return Math.abs(gap)+(gap < 0 ? ' px overlap' : ' px gap')+' at '+current.width+' × '+current.height;
 }
 $('marks').onclick = () => { showEdges = !showEdges; paint(); };
 $('device').onchange = () => {
@@ -239,7 +309,8 @@ async function examine(plan, active) {
     await loaded;
     const doc = probe.contentDocument;
     await doc.fonts.ready;
-    const demo = online && challenges.find(c => JSON.stringify(c.tokens) === JSON.stringify(plan.tokens));
+    const challenge = challenges.find(c => JSON.stringify(c.tokens) === JSON.stringify(plan.tokens));
+    const demo = online && challenge;
     const symbolic = (!online || demo) && plan.tokens.length === 3 && plan.tokens[2] === 'disjoint' &&
       plan.tokens.includes('verify') && plan.tokens.includes('footer');
     const rows = [];
@@ -317,7 +388,7 @@ async function examine(plan, active) {
       }
     }
     const flaw = failures.length ? identify(probe,failures,rule,active) : null;
-    return {rule,plan,model:symbolic,failures,proof,flaw,count:rows.length,totals,sampleFailures,replays,custom,customFailed};
+    return {rule,plan,model:symbolic,navigation:challenge === navigation,failures,proof,flaw,count:rows.length,totals,sampleFailures,replays,custom,customFailed};
   } finally { probe.remove(); }
 }
 
@@ -326,6 +397,10 @@ function resetReport() {
   showEdges = false;
   $('status').textContent = '';
   $('result').hidden = true;
+  $('submitRow').hidden = $('demoRule').hidden = false;
+  $('goal').hidden = !selectedDemo || working;
+  $('hint').hidden = !selectedDemo || !nextDemo() || working;
+  $('memoryStatus').textContent = '';
   paint();
 }
 function renderReport(repairedFlaw) {
@@ -338,10 +413,17 @@ function renderReport(repairedFlaw) {
   }
   const failed = failures.length > 0;
   $('result').hidden = false;
+  $('goal').hidden = saved.size !== challenges.length;
+  $('demoRule').hidden = Boolean(selectedDemo);
+  $('submitRow').hidden = Boolean(selectedDemo);
+  $('breakdown').open = false;
+  $('nextBug').hidden = !selectedDemo || !nextDemo() || report.savedTest;
+  $('nextBug').classList.toggle('primary',!failed);
   $('result').classList.toggle('pass', !failed);
   const sampled = online && !proof.source;
+  $('breakdown').querySelector('summary').textContent = sampled ? 'Measurement details' : 'Measurements and proof';
   $('engine').textContent = plan.engine + (sampled ? ' · Browser measurements' : online ? ' · Preverified with Lean 4' : ' · Lean 4');
-  $('verdict').textContent = failed ? flaw?.title || 'Rule violated' : universal ? 'Proved for the CSS model' : 'Holds at all tested sizes';
+  $('verdict').textContent = failed ? 'Bug found' : repairedFlaw ? 'Fix verified' : universal ? 'Rule passed' : 'Passed on tested screens';
   $('readback').textContent = plan.summary;
   const bands = proof.bands?.map(b => [
     (b.min !== 320 || b.max !== 3840) && 'widths ' + b.min + '–' + b.max + ' px',
@@ -350,8 +432,8 @@ function renderReport(repairedFlaw) {
   ].filter(Boolean).join(' with '));
   const scope = '320–3840 × 480–2160 px, 100–200% root scale (integer steps).';
   $('coverage').textContent = universal
-    ? (failed ? 'Lean proved failure exactly at ' + bands.join(' and ') + ' in the CSS model.' : 'Lean proved the rule for the entire CSS model.')
-    : 'Sampled check only. Other screen sizes are unverified.';
+    ? (failed ? 'Fails at ' + bands.join(' and ') + '.' : 'Proved for every size in the CSS model.')
+    : failures.length + ' of ' + count + ' tested screens failed. Other sizes are unverified.';
   if (proof.pair) {
     const pair = proof.pair;
     const intervals = pair.bands?.map(b => b.min + '–' + b.max + ' px').join(' and ');
@@ -374,7 +456,8 @@ function renderReport(repairedFlaw) {
   $('evidence').textContent = 'Browser validation · ' + report.sampleFailures + ' of ' + settings.length + ' presets failed.' +
     (report.custom ? ' Extra screen ' + (report.customFailed ? 'failed.' : 'passed.') : '') +
     report.replays.map(s => ' Separate replay confirmed the failure at ' + s.width + ' × ' + s.height + ', ' + s.scale + '%.').join('');
-  $('solution').textContent = flaw?.fix || (repairedFlaw ? 'Repair applied. ' + repairedFlaw.fix : '');
+  $('solution').textContent = flaw ? 'Suggested fix — '+flaw.fix : '';
+  $('repair').classList.toggle('primary',Boolean(flaw));
   $('repair').hidden = !flaw && !repairedFlaw;
   $('repair').textContent = repairedFlaw ? 'Undo repair' : 'Apply fix & recheck';
   $('repair').onclick = () => run(plan, (flaw || repairedFlaw).key, !repairedFlaw);
@@ -412,11 +495,19 @@ function renderReport(repairedFlaw) {
   paint();
 }
 
+const memoryFeedback = {
+  recalled:'Coere supplied the pixel value from your preference.',
+  stored:'Coere updated your memory.',
+  unchanged:'Coere made no changes to your memory.',
+  queued:'Coere is processing this rule. Allow a few seconds before recall.',
+  unavailable:'Coere could not confirm a memory update. Your check can still run.',
+};
+
 async function run(previous, key, fixing=false, test) {
   if (working) return;
   working = true;
   pending = new AbortController();
-  const text = $('rule').value.trim();
+  const text = selectedDemo?.rule ?? $('rule').value.trim();
   const active = new Set(test?.repairs || repairs);
   if (key) {
     if (fixing) active.add(key);
@@ -425,17 +516,23 @@ async function run(previous, key, fixing=false, test) {
   $('check').textContent = 'Cancel';
   $('clue').hidden = true;
   $('rule').readOnly = true;
-  $('demos').disabled = $('hint').disabled = $('restart').disabled = true;
+  $('demoMode').disabled = $('customMode').disabled = $('demos').disabled = $('hint').disabled = $('restart').disabled = true;
+  $('forget').disabled = true;
   const nearby = key && report?.nearby;
   resetReport();
   try {
     let plan = previous;
-    const preset = chosenHint || challenges.find(c => c.rule === text);
+    const preset = selectedDemo || challenges.find(c => c.rule === text);
     if (!plan && preset?.rule === text) plan = {summary:text,tokens:preset.tokens,engine:'Demo rule'};
     if (!plan && online && !ai) throw Error('Choose a demo rule or sign in to create your own.');
     if (!plan) {
+      $('memoryStatus').textContent = '';
       $('status').textContent = online ? 'Matching your rule to the demo page…' : 'Codex is interpreting your rule…';
       plan = {...await post('translate',{rule:text,account:account || null}),engine:online ? 'Custom rule' : 'Codex'};
+      if (online && plan.memory) {
+        $('memoryStatus').textContent = memoryFeedback[plan.memory] || '';
+        if (plan.memory === 'recalled') plan.engine = 'Coere preference';
+      }
       if (!plan.tokens.length) throw new Error(plan.summary);
       if (!online) connected(true);
     }
@@ -452,15 +549,21 @@ async function run(previous, key, fixing=false, test) {
     }
     if (!test && result.flaw && !fixing && !saved.has(result.flaw.key)) saved.set(result.flaw.key,{text,plan,fixed:false});
     const narrow = result.proof.range?.bands.find(b => b.max-b.min < 10 && b.min > 320 && b.max < 3840);
-    if (narrow) result.nearby = [narrow.min-1,replayFor(narrow).width,narrow.max+1];
+    if (result.navigation) result.nearby = [390,430,768,850];
+    else if (narrow) result.nearby = [narrow.min-1,replayFor(narrow).width,narrow.max+1];
     else if (fixing && nearby) result.nearby = nearby;
     result.variant = active;
+    result.savedTest = Boolean(test);
     report = result;
-    $('saveTest').hidden = Boolean(test);
+    $('saveTest').hidden = result.savedTest;
+    const failedKey = plan.standard || (test && personal?.match(plan.tokens)) || result.flaw?.key ||
+      challenges.find(c=>JSON.stringify(c.tokens)===JSON.stringify(plan.tokens))?.key;
     if (test) result.flaw = null;
     progress();
     if (fixing) result.flaw = null;
     renderReport(fixing && challenges.find(c => c.key === key));
+    if (failedKey && result.failures.length && !key) await personal?.failed(failedKey);
+    $('verdict').focus({preventScroll:true});
     $('result').scrollIntoView({block:'nearest'});
     return result.failures.length ? 'failed' : result.totals ? 'proved' : 'sampled';
   } catch (error) {
@@ -468,9 +571,14 @@ async function run(previous, key, fixing=false, test) {
     return pending.signal.aborted ? null : 'inconclusive';
   } finally {
     working = false;
-    $('check').textContent = 'Check rule ↗';
+    $('check').textContent = 'Check rule';
+    if (!report) {
+      $('goal').hidden = !selectedDemo;
+      $('hint').hidden = !selectedDemo || !nextDemo();
+    }
     $('rule').readOnly = online && !ai;
-    $('demos').disabled = $('hint').disabled = $('restart').disabled = false;
+    $('demoMode').disabled = $('customMode').disabled = $('demos').disabled = $('hint').disabled = $('restart').disabled = false;
+    $('forget').disabled = false;
   }
 }
 function connected(ok) {
@@ -480,72 +588,106 @@ function connected(ok) {
 $('form').onsubmit = e => {
   e.preventDefault();
   if (working) pending.abort();
-  else run();
+  else if (selectedDemo) checkDemo();
+  else if (!personal?.interpret($('rule').value.trim())) run();
 };
-$('rule').oninput = () => { chosenHint = null; resetReport(); };
+$('rule').oninput = () => { selectedDemo = null; resetReport(); };
 $('restart').onclick = () => $('confirm').showModal();
 $('clear').onclick = () => {
-  saved.clear(); repairs.clear(); chosenHint = null; clueIndex = -1;
+  saved.clear(); repairs.clear(); clueIndex = -1;
   $('rule').value = '';
-  $('clue').hidden = true;
+  $('finds').open = false;
+  // A shared demo link would otherwise run its check again on refresh.
+  const url = new URL(location.href);
+  url.searchParams.delete('demo');
+  history.replaceState(history.state,'',url);
   current = devices[0];
-  resetReport();
+  selectDemo(challenges[0]);
   progress();
 };
-const {id:account,ai,memory} = await connectLibrary({
+const {id:account,ai,memory,cloud} = await connectLibrary({
   busy:()=>working,
   snapshot:()=>report && ({summary:report.plan.summary,tokens:report.plan.tokens,repairs:[...report.variant]}),
   rerun:test=>{
-    $('rule').value = test.summary;
-    chosenHint = null;
+    selectText(test.summary);
     return run({summary:test.summary,tokens:test.tokens,engine:'Saved test'},undefined,false,test);
   },
 });
+const personal = account && cloud ? connectStandards({account,memory,busy:()=>working,
+  onUpdate:()=>memoryPanel?.renderProfile(),
+  check:item=>{
+    selectText(item.summary);
+    return run({summary:item.summary,tokens:item.tokens,standard:item.standard,engine:item.standard?'Design standard':'Suggested check'});
+  },
+}) : null;
+if (online) $('memory').hidden = !memory;
 if (online && ai) {
-  $('rule').readOnly = false;
+  $('privacy').hidden = !memory;
   $('rule').placeholder = 'Try “The Verify button must be at least 48 px tall.”';
-  $('connection').textContent = 'AI rules';
+  $('connection').textContent = 'Custom rules enabled';
   $('connection').classList.add('online');
-  $('memory').hidden = !memory;
+  $('memoryExamples').hidden = !memory;
+  for (const button of $('memoryExamples').querySelectorAll('button')) {
+    button.onclick = () => {
+      if (working) return;
+      selectText(button.textContent);
+      $('memory').open = false;
+      $('rule').focus();
+    };
+  }
+}
+if ((account && cloud && memory) || location.hash==='#memory-demo') {
+  memoryPanel = connectMemory({
+    profile:memory && personal?.profile,
+    lookup:personal?.lookup,
+    canRecall:ai,
+    recall:index=>$('memoryExamples').querySelectorAll('button')[index].click(),
+    changeSize:label=>{
+      if (working) return;
+      current = devices.find(device=>device.label===label);
+      paint();
+    },
+  });
 }
 if (account) storage += '.' + account;
 loadProgress();
 progress();
 let linked = challenges.find(c => c.key === new URLSearchParams(location.search).get('demo'));
+if (online && !account) $('customMode').textContent = 'Sign in to write a rule';
+selectDemo(linked || nextDemo() || challenges[0]);
 function ready() {
   if (!preview.contentDocument?.querySelector('.verify')) return;
   paint();
-  $('demos').disabled = $('check').disabled = false;
+  $('demoMode').disabled = $('customMode').disabled = $('demos').disabled = $('check').disabled = $('restart').disabled = false;
   if (linked) {
-    chosenHint = linked;
     linked = null;
-    $('rule').value = chosenHint.rule;
-    const key = chosenHint.key;
-    // A saved repair stays active until the user explicitly undoes it.
-    if (repairs.has(key)) run(undefined,key,true);
-    else run();
+    checkDemo();
   }
 }
 preview.addEventListener('load',ready);
 if (preview.contentDocument?.readyState === 'complete') ready();
 if (!online) fetch('./status').then(r => r.json()).then(data => {
   connected(data.codex);
-  $('memory').hidden = !data.memory;
+  $('memory').hidden = !data.memory && !memoryPanel;
 }).catch(() => connected(false));
 $('forget').onclick = async () => {
-  if (!window.confirm('Delete Coere memory for this profile? Your hunt progress will stay.')) return;
+  if (!window.confirm('Delete Coere memory, design standards and recurring issues, and revoke the agent key? Your saved tests and hunt progress will stay.')) return;
   $('forget').disabled = true;
-  $('memoryStatus').textContent = 'Deleting…';
+  $('check').disabled = true;
+  $('forgetStatus').textContent = 'Deleting…';
+  $('memoryStatus').textContent = '';
   try {
     const response = await fetch('./memory/forget', {
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({account:account || null}),
     });
-    if (!response.ok) { $('memoryStatus').textContent = await response.text(); return; }
+    if (!response.ok) { $('forgetStatus').textContent = await response.text(); return; }
     const result = await response.json();
-    $('memoryStatus').textContent = result.deleted ? 'Memory cleared.' : 'Deletion unconfirmed. Try again.';
+    if (result.deleted) { personal?.reset(); memoryPanel?.clear(); }
+    $('forgetStatus').textContent = result.deleted ? 'Memory cleared.' : 'Deletion unconfirmed. Try again.';
   } catch {
-    $('memoryStatus').textContent = 'Deletion unconfirmed. Try again.';
+    $('forgetStatus').textContent = 'Deletion unconfirmed. Try again.';
   } finally {
     $('forget').disabled = false;
+    $('check').disabled = false;
   }
 };

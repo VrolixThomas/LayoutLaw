@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "standards": {"padding":16,"target":48,"content":1200,"gap":8},
+  "suggestions": [
+    {"key":"layout-repaired","failures":2,"summary":"The footer must never cover the Verify button."}
+  ]
+}

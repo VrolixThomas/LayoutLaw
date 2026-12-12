@@ -1,0 +1,6 @@
+.panel { padding-left: 16px; }
+.submit { box-sizing: border-box; width: 140px; height: 48px; }
+main { box-sizing: border-box; width: 1140px; }
+@media (max-width: 1199px) {
+  main { width: 300px; }
+}
