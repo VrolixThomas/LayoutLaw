@@ -1,4 +1,40 @@
-import { beginLogin, finishLogin, cloudLibrary, hosted } from '../supabase.mjs';
+import { beginLogin, finishLogin, cloudLibrary, hosted, sessionFor, reserveTranslation, cloudMemory } from '../supabase.mjs';
+
+import { isRule, makeRule } from '../hosted-rules.mjs';
+import { coere, deleteUser } from '../coere.mjs';
+
+const limits = {
+  minute:'Five AI checks per minute. Wait a minute or try a demo.',
+  day:'You’ve reached 30 AI checks in 24 hours. Demos and saved tests still work.',
+  project:'The shared AI allowance is used up. Demos and saved tests still work.',
+};
+const example = 'Describe one layout rule, such as “The Verify button must be at least 48 px tall.”';
+
+async function ruleRequest(req,res,data,forget) {
+  const session = await sessionFor(req,res);
+  if (!session) return res.status(401).send('Sign in with GitHub to create custom rules.');
+  if (data.account !== session.user.id) return res.status(409).send('Account changed. Reload the checker.');
+  const fields = Object.keys(data).sort().join();
+  if (forget) {
+    if (fields !== 'account' || !coere) return res.json({deleted:false});
+    const profile = await cloudMemory(session);
+    const deleted = await deleteUser(profile.id);
+    if (deleted) await profile.clear();
+    return res.json({deleted});
+  }
+  if (fields !== 'account,rule' || !isRule(data.rule)) return res.status(422).send(example);
+  if (!process.env.OPENAI_API_KEY) return res.status(503).send('AI is unavailable. Try a demo.');
+  const quota = await reserveTranslation(session);
+  if (quota !== 'allowed') return res.status(429).send(limits[quota] || 'AI is unavailable. Try a demo.');
+  const profile = coere && await cloudMemory(session).catch(()=>null);
+  try {
+    const plan = await makeRule(data.rule.trim(),profile?.id);
+    if (!plan) return res.status(422).send(example);
+    return res.json(plan);
+  } catch {
+    return res.status(503).send('AI could not check this rule. Try a demo or saved test.');
+  }
+}
 
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','private, no-store');
@@ -17,7 +53,15 @@ export default async function handler(req,res) {
     const data = req.body;
     if (!data || typeof data !== 'object' || JSON.stringify(data).length > 4096) return res.status(400).send('Invalid request.');
     if (op === 'start' && data.provider === 'github') return res.json(await beginLogin(req,res,data));
-    if (op === 'library') return res.json(await cloudLibrary(req,res,data));
+    if (op === 'library') {
+      const library = await cloudLibrary(req,res,data);
+      if (library.id) {
+        library.ai = Boolean(process.env.OPENAI_API_KEY);
+        library.memory = Boolean(coere);
+      }
+      return res.json(library);
+    }
+    if (op === 'translate' || op === 'forget') return await ruleRequest(req,res,data,op === 'forget');
     return res.status(400).send('Unsupported request.');
   } catch {
     return res.status(422).send('Could not access your account. Reload and try again.');

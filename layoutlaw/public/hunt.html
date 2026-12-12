@@ -114,16 +114,18 @@
     <p role="status" id="accessStatus"></p>
   </dialog>
   <dialog id="details">
-    <form method="dialog" class="split"><h2>Proof inspector</h2><button>Close</button></form>
+    <form method="dialog" class="split"><h2 id="inspectorTitle">Proof inspector</h2><button>Close</button></form>
     <p id="scope"></p>
     <h3>Interpreted constraint</h3><pre id="expression"></pre>
     <h3>Measured values</h3><pre id="values"></pre>
+    <div id="leanDetails">
     <h3>Lean checker</h3><pre id="log"></pre>
     <details><summary>Complete Lean source</summary><pre id="source"></pre></details>
     <details id="css"><summary>Model CSS</summary><pre id="styles"></pre></details>
     <a id="download" download="LayoutLaw.lean">Download Lean file ↓</a>
     <p><a id="pair" download="VerifyFooter.lean">Download Verify and footer proof ↓</a></p>
     <p><a id="measurements" download="BrowserObservations.lean">Download measurement proof ↓</a></p>
+    </div>
   </dialog>
   <dialog id="confirm">
     <h2>Start a new hunt?</h2><p>This clears your discoveries and restores all ten flaws in this browser.</p>

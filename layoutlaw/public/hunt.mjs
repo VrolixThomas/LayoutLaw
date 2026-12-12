@@ -42,7 +42,7 @@ function progress() {
   $('repaired').textContent = repairs.size + ' repaired';
   $('goal').textContent = saved.size === challenges.length
     ? (repairs.size === saved.size ? 'Hunt complete. Every hidden flaw has a checked repair.' : 'All ten found. Reopen a finding to check its repair.')
-    : online ? 'Choose a demo to test the page. Run LayoutLaw locally to write custom rules.'
+    : online && !ai ? 'Try any demo. Sign in with GitHub to write your own rule.'
     : 'Find ten flaws in one responsive page. Try a demo or write your own rule.';
   $('meter').replaceChildren();
   $('list').replaceChildren();
@@ -239,10 +239,11 @@ async function examine(plan, active) {
     await loaded;
     const doc = probe.contentDocument;
     await doc.fonts.ready;
-    const symbolic = plan.tokens.length === 3 && plan.tokens[2] === 'disjoint' &&
+    const demo = online && challenges.find(c => JSON.stringify(c.tokens) === JSON.stringify(plan.tokens));
+    const symbolic = (!online || demo) && plan.tokens.length === 3 && plan.tokens[2] === 'disjoint' &&
       plan.tokens.includes('verify') && plan.tokens.includes('footer');
     const rows = [];
-    const includesPair = symbolic || (plan.tokens.length === 2 && ['verify','footer'].includes(rule.scan));
+    const includesPair = symbolic || (!online && plan.tokens.length === 2 && ['verify','footer'].includes(rule.scan));
     const elements = includesPair && dependencies({buy:doc.querySelector('.verify'),banner:doc.querySelector('footer')});
     const selected = settings.some(s => settingKey(s) === settingKey(current)) ? settings : [current, ...settings];
     for (const s of selected) {
@@ -258,9 +259,7 @@ async function examine(plan, active) {
     }
     const failures = rows.filter(row => !rule.evaluate(row.values));
     let certificate;
-    if (online) {
-      const demo = challenges.find(c => JSON.stringify(c.tokens) === JSON.stringify(plan.tokens));
-      if (!demo) throw Error('Run this custom rule with the local LayoutLaw checker.');
+    if (demo) {
       published ??= (await (await fetch('./proofs.json',{signal:pending.signal})).json()).proofs;
       certificate = published[demo.key][Number(active.has(demo.key))];
       if (!certificate) throw Error('The proof is unavailable. Reload the checker.');
@@ -286,7 +285,7 @@ async function examine(plan, active) {
           symbolic && !proof.witness && failures.length) throw new Error('Browser and model disagree.');
     }
     if (online && !symbolic) {
-      proof = {range:certificate};
+      proof = certificate ? {range:certificate} : {};
     } else if (!symbolic) {
       const pair = proof;
       const observations = rows.map(({width,height,scale,values,peer}) => ({width,height,scale,values,peer}));
@@ -340,7 +339,8 @@ function renderReport(repairedFlaw) {
   const failed = failures.length > 0;
   $('result').hidden = false;
   $('result').classList.toggle('pass', !failed);
-  $('engine').textContent = plan.engine + (online ? ' · Preverified with Lean 4' : ' · Lean 4');
+  const sampled = online && !proof.source;
+  $('engine').textContent = plan.engine + (sampled ? ' · Browser measurements' : online ? ' · Preverified with Lean 4' : ' · Lean 4');
   $('verdict').textContent = failed ? flaw?.title || 'Rule violated' : universal ? 'Proved for the CSS model' : 'Holds at all tested sizes';
   $('readback').textContent = plan.summary;
   const bands = proof.bands?.map(b => [
@@ -389,7 +389,11 @@ function renderReport(repairedFlaw) {
   if (proof.assumption) $('scope').textContent = $('coverage').textContent + ' ' + proof.assumption;
   if (report.model && universal) $('scope').textContent = $('coverage').textContent + ' The fixed dock determines the absolute button position. Chrome independently checks sampled screens.';
   if (universal) $('scope').textContent += ' Range ' + scope + ' Counts use the inclusive integer intervals proved by Lean.';
-  if (online) $('scope').textContent += ' Lean verified this model before deployment. Your browser checks the rendered page now.';
+  $('proof').textContent = sampled ? 'Inspect measurements' : 'Inspect proof';
+  $('inspectorTitle').textContent = sampled ? 'Browser measurements' : 'Proof inspector';
+  $('leanDetails').hidden = sampled;
+  if (sampled) $('scope').textContent = 'Your browser checked ' + count + ' screen settings. Other sizes are unverified. Measurements are rounded to 1/64 px.';
+  else if (online) $('scope').textContent += ' Lean verified this model before deployment. Your browser checks the rendered page now.';
   $('measurements').hidden = online || !report.proof.range;
   $('measurements').href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(report.proof.source);
   $('pair').hidden = !proof.pair;
@@ -428,12 +432,12 @@ async function run(previous, key, fixing=false, test) {
     let plan = previous;
     const preset = chosenHint || challenges.find(c => c.rule === text);
     if (!plan && preset?.rule === text) plan = {summary:text,tokens:preset.tokens,engine:'Demo rule'};
-    if (!plan && online) throw Error('Choose a demo rule or use a hint.');
+    if (!plan && online && !ai) throw Error('Choose a demo rule or sign in to create your own.');
     if (!plan) {
-      $('status').textContent = 'Codex is interpreting your rule…';
-      plan = {...await post('translate',{rule:text,account:account || null}),engine:'Codex'};
+      $('status').textContent = online ? 'Matching your rule to the demo page…' : 'Codex is interpreting your rule…';
+      plan = {...await post('translate',{rule:text,account:account || null}),engine:online ? 'Custom rule' : 'Codex'};
       if (!plan.tokens.length) throw new Error(plan.summary);
-      connected(true);
+      if (!online) connected(true);
     }
     $('status').textContent = 'Measuring the page across screen sizes…';
     const result = await examine(plan,active);
@@ -465,7 +469,7 @@ async function run(previous, key, fixing=false, test) {
   } finally {
     working = false;
     $('check').textContent = 'Check rule ↗';
-    $('rule').readOnly = online;
+    $('rule').readOnly = online && !ai;
     $('demos').disabled = $('hint').disabled = $('restart').disabled = false;
   }
 }
@@ -488,7 +492,7 @@ $('clear').onclick = () => {
   resetReport();
   progress();
 };
-const account = await connectLibrary({
+const {id:account,ai,memory} = await connectLibrary({
   busy:()=>working,
   snapshot:()=>report && ({summary:report.plan.summary,tokens:report.plan.tokens,repairs:[...report.variant]}),
   rerun:test=>{
@@ -497,6 +501,13 @@ const account = await connectLibrary({
     return run({summary:test.summary,tokens:test.tokens,engine:'Saved test'},undefined,false,test);
   },
 });
+if (online && ai) {
+  $('rule').readOnly = false;
+  $('rule').placeholder = 'Try “The Verify button must be at least 48 px tall.”';
+  $('connection').textContent = 'AI rules';
+  $('connection').classList.add('online');
+  $('memory').hidden = !memory;
+}
 if (account) storage += '.' + account;
 loadProgress();
 progress();

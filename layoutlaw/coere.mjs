@@ -21,10 +21,10 @@ export function warn(operation, error) {
   if (code === 'out_of_credits') console.warn('Coere is out of credits. Top up at coere.ai/developer.');
 }
 
-export async function getContext(userId, query) {
+export async function getContext(userId, query, maxChars) {
   if (!coere || !userId) return '';
   try {
-    const { context } = await coere.context({ userId, query });
+    const { context } = await coere.context({ userId, query, maxChars });
     return typeof context === 'string' ? context : '';
   } catch (error) {
     warn('context', error);

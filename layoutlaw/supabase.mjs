@@ -158,3 +158,7 @@ export async function cloudLibrary(req,res,data) {
   }
   return {...user,hosted:true,rules:await list()};
 }
+
+export function reserveTranslation(session) {
+  return call('/rest/v1/rpc/layoutlaw_reserve_translation',{token:session.token,body:{}});
+}

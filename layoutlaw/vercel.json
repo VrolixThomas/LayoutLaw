@@ -6,6 +6,8 @@
     {"source": "/checker", "destination": "/hunt.html"},
     {"source": "/guide", "destination": "/guide.html"},
     {"source": "/demo", "destination": "/demo.html"},
+    {"source": "/translate", "destination": "/api/layoutlaw?op=translate"},
+    {"source": "/memory/forget", "destination": "/api/layoutlaw?op=forget"},
     {"source": "/library", "destination": "/api/layoutlaw?op=library"},
     {"source": "/auth/start", "destination": "/api/layoutlaw?op=start"},
     {"source": "/auth/callback", "destination": "/api/layoutlaw?op=callback"}

@@ -176,5 +176,5 @@ export async function connectLibrary({snapshot,rerun,busy}) {
     } catch { notice('Signed in. Run your test again to save it.'); }
     $('library').scrollIntoView({block:'nearest'});
   }
-  return profile.id;
+  return {id:profile.id,ai:profile.ai,memory:profile.memory};
 }

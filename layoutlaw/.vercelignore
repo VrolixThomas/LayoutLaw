@@ -8,6 +8,5 @@ examples/
 server.mjs
 accounts.mjs
 codex.mjs
-coere.mjs
 memory-profile.mjs
 scripts/coere-check.mjs
