@@ -45,6 +45,19 @@ async function showSessions(profile) {
   } catch { message.textContent = 'Other sessions unavailable.'; }
 }
 
+export function focusAccountSection(section) {
+  const target = $(section);
+  if (section === 'memory') {
+    target.tabIndex = -1;
+    target.setAttribute('aria-label','Coere memory');
+    target.hidden = false;
+    const examples = $('memoryExamples');
+    if (examples) examples.open = true;
+  }
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'center'});
+}
+
 export function displayAccount(profile,{signIn,busy=()=>false}={}) {
   if (!profile) {
     root.innerHTML = '<button type="button" class="account-toggle">Retry account check</button>';
@@ -77,6 +90,10 @@ export function displayAccount(profile,{signIn,busy=()=>false}={}) {
         <a id="openTests" href="./checker#library">My saved tests <span aria-hidden="true">↗</span></a>
         <div id="dataScope"></div>
       </div>
+      <div class="account-info">
+        <a id="openMemory" href="./checker#memory">Coere memory <span aria-hidden="true">↗</span></a>
+        <div id="memoryScope"></div>
+      </div>
       <button type="button" id="signOut">Sign out of LayoutLaw here</button>
       <div role="alert" id="signOutError"></div>
     </section>`;
@@ -90,6 +107,12 @@ export function displayAccount(profile,{signIn,busy=()=>false}={}) {
   $('accountSite').textContent = (local ? 'Local site · ' : 'Live site · ')+location.host;
   $('dataScope').textContent = profile.hosted ? 'Saved tests sync across devices. Hunt progress stays in this browser.' :
     'Saved tests stay on this server. Hunt progress stays in this browser.';
+  $('memoryScope').textContent = profile.memory ? 'Enabled for '+name+'. Use preferences or clear memory.' :
+    'Disabled on this site.';
+  if (!profile.memory) {
+    $('openMemory').removeAttribute('href');
+    $('openMemory').textContent = 'Coere memory';
+  }
   function close() {
     toggle.setAttribute('aria-expanded','false');
     panel.hidden = true;
@@ -108,12 +131,14 @@ export function displayAccount(profile,{signIn,busy=()=>false}={}) {
       toggle.focus();
     }
   });
-  if ($('library')) $('openTests').onclick = event=>{
-    event.preventDefault();
-    close();
-    $('library').focus();
-    $('library').scrollIntoView({block:'start'});
-  };
+  for (const [link,section] of [['openTests','library'],['openMemory','memory']]) {
+    if (!$(section) || !$(link).hasAttribute('href')) continue;
+    $(link).onclick = event=>{
+      event.preventDefault();
+      close();
+      focusAccountSection(section);
+    };
+  }
   $('signOut').onclick = async event=>{
     if (busy()) {
       $('signOutError').textContent = 'Finish or cancel the current check before signing out.';

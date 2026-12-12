@@ -144,6 +144,9 @@ test('without a key, manual translation works without a profile or network memor
   const f = await fixture(t, false);
   assert.equal((await f.request('/')).headers.get('set-cookie'), null);
   assert.deepEqual(await (await f.request('/translate','',{rule:'No credits'})).json(), reply);
+  const created = await f.request('/library','',{action:'create',name:'QA'});
+  const cookie = created.headers.get('set-cookie').split(';')[0];
+  assert.equal((await (await f.request('/library',cookie,{action:'session'})).json()).memory,false);
   assert.deepEqual(f.calls, []);
 });
 
@@ -155,7 +158,7 @@ test('account ownership survives login and forgetting memory, with isolated rule
     return {...await res.json(),cookie:res.headers.get('set-cookie').split(';')[0]};
   }
   const a = await create(), b = await create();
-  assert.deepEqual(await (await post(a.cookie,{action:'session'})).json(),{id:a.id,name:'QA'});
+  assert.deepEqual(await (await post(a.cookie,{action:'session'})).json(),{id:a.id,name:'QA',memory:true});
   assert.equal((await post(a.cookie,{action:'sessions',account:b.id})).status,422);
   const devices = await (await post(a.cookie,{action:'sessions',account:a.id})).json();
   assert.equal(devices.sessions.length,1);

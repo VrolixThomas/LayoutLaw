@@ -1,4 +1,4 @@
-import { accountName, accountRequest, announceSession, displayAccount, watchSession } from './account.mjs';
+import { accountName, accountRequest, announceSession, displayAccount, focusAccountSection, watchSession } from './account.mjs';
 import { challenges } from './puzzle.mjs';
 
 const $ = id => document.getElementById(id);
@@ -178,6 +178,7 @@ export async function connectLibrary({snapshot,rerun,busy}) {
       }
     } catch { notice('Signed in. Run your test again to save it.'); }
   }
-  if (location.hash === '#library') $('library').scrollIntoView({block:'start'});
+  if (location.hash === '#library') focusAccountSection('library');
+  if (location.hash === '#memory' && profile.id && profile.memory) focusAccountSection('memory');
   return {id:profile.id,ai:profile.ai,memory:profile.memory};
 }

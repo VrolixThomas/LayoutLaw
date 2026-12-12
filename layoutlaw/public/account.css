@@ -37,8 +37,8 @@
 #accountBox summary::after{content:none}
 #accountBox ul{margin:0;padding:0;list-style:none}
 #accountBox li{margin-top:7px}
-#accountBox #openTests{display:flex;justify-content:space-between;font-size:14px;font-weight:650;color:var(--ink);min-height:28px;text-decoration:none}
-#accountBox #openTests:hover{text-decoration:underline}
+#accountBox .account-info a{display:flex;justify-content:space-between;font-size:14px;font-weight:650;color:var(--ink);min-height:28px;text-decoration:none}
+#accountBox .account-info a[href]:hover{text-decoration:underline}
 #accountBox #signOut{background:transparent;color:#9e371a;width:100%;padding:15px 19px;min-height:46px;border:0;text-align:left}
 #accountBox #signOut:hover{background:#fff0e8}
 #accountBox #signOutError:not(:empty){padding:0 19px 14px;color:#9e371a}

@@ -79,7 +79,11 @@ const server = createServer(async (req, res) => {
         catch (error) { return send(422,'text/plain',error.status === 429 ? 'Wait a minute before requesting another link.' : 'Could not start sign-in. Please try again.'); }
       }
       if (url.pathname === '/library') {
-        try { return send(200,'application/json',JSON.stringify(hosted ? await cloudLibrary(req,res,data) : library(req,res,data))); }
+        try {
+          const result = hosted ? await cloudLibrary(req,res,data) : library(req,res,data);
+          if (result.id) result.memory = Boolean(coere);
+          return send(200,'application/json',JSON.stringify(result));
+        }
         catch (error) { return send(422,'text/plain',error.code ? 'Could not access account storage.' : error.message); }
       }
       // A stale tab must not send a rule to another account's memory.
