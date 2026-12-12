@@ -132,7 +132,8 @@ export function displayAccount(profile,{signIn,busy=()=>false}={}) {
     }
   });
   for (const [link,section] of [['openTests','library'],['openMemory','memory']]) {
-    if (!$(section) || !$(link).hasAttribute('href')) continue;
+    // The guide also has a #memory anchor, but only the checker has controls.
+    if (!$('accounts') || !$(section) || !$(link).hasAttribute('href')) continue;
     $(link).onclick = event=>{
       event.preventDefault();
       close();
